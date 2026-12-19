@@ -24,7 +24,7 @@ export default function Work() {
                   <Image src={p.desktop} alt={`${p.title} ${p.crm ? 'admin dashboard' : 'website homepage'}`} width={p.w || 1440} height={p.h || 900} sizes="(max-width:900px) 92vw, 52vw" className="pj-img" />
                 </div>
                 {p.mobile && (
-                  <div className="pj-phone"><Image src={p.mobile} alt={`${p.title} on mobile`} width={780} height={1688} sizes="160px" /></div>
+                  <div className="pj-phone"><i className="pj-bt" /><i className="pj-pw" /><Image src={p.mobile} alt={`${p.title} on mobile`} width={780} height={1688} sizes="160px" /></div>
                 )}
               </div>
               <div className="cs pj-txt">

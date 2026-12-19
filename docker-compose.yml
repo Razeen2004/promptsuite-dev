@@ -1,0 +1,8 @@
+services:
+  web:
+    build: .
+    image: promptsuite-web
+    container_name: promptsuite-web
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3000}:3000"

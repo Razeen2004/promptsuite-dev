@@ -19,9 +19,14 @@ export default function Work() {
           {PROJECTS.map((p, i) => (
             <article key={p.slug} className={`pj rv${i % 2 ? ' flip' : ''}`}>
               <div className="pj-fig" style={{ background: `radial-gradient(60% 70% at ${p.glow},rgba(188,165,245,.12),transparent 70%),#0f0f13` }}>
-                <div className="bw pj-win">
-                  <div className="tb"><i /><i /><i /><span className="mo pj-url">{p.host}</span></div>
-                  <Image src={p.desktop} alt={`${p.title} ${p.crm ? 'admin dashboard' : 'website homepage'}`} width={p.w || 1440} height={p.h || 900} sizes="(max-width:900px) 92vw, 52vw" className="pj-img" />
+                <div className="pj-mac">
+                  <div className="pj-lid">
+                    <div className="pj-screen">
+                      <div className="pj-mb" aria-hidden="true"><span><b>Safari</b></span><span className="pj-nt" /><em>{p.host}</em></div>
+                      <Image src={p.desktop} alt={`${p.title} ${p.crm ? 'admin dashboard' : 'website homepage'}`} width={p.w || 1440} height={p.h || 900} sizes="(max-width:900px) 92vw, 52vw" className="pj-img" />
+                    </div>
+                  </div>
+                  <div className="pj-base" />
                 </div>
                 {p.mobile && (
                   <div className="pj-phone">

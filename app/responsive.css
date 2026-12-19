@@ -371,9 +371,9 @@ html{scrollbar-width:thin;scrollbar-color:#3a3550 #09090B}
 .pj-phone{container-type:inline-size}
 .pj-scr{border-radius:21px;overflow:hidden;background:#000}
 .pj-phone img{display:block;width:100%;height:auto;aspect-ratio:390/844;object-fit:cover;object-position:top;background:#0e0e12}
-.pj-sb{position:relative;display:flex;align-items:center;justify-content:space-between;height:13cqw;padding:0 7cqw 0 8cqw;background:#000;color:#fff}
+.pj-sb{position:relative;display:flex;align-items:center;justify-content:space-between;height:13cqw;padding:0 7cqw 0 8cqw;background:#fff;color:#000}
 .pj-tm{font:600 5.4cqw/1 var(--f-sans),system-ui,sans-serif;letter-spacing:-.01em}
-.pj-isl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:30cqw;height:6.4cqw;border-radius:99px;background:#050507;box-shadow:0 0 0 1px rgba(255,255,255,.07)}
+.pj-isl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:30cqw;height:6.4cqw;border-radius:99px;background:#000}
 .pj-ic{display:flex;align-items:center;gap:2.2cqw;fill:currentColor}
 .pj-ic svg{display:block;height:4.6cqw;width:auto}
 .pj-ic .pj-bat{height:5cqw}

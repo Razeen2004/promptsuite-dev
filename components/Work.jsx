@@ -24,7 +24,21 @@ export default function Work() {
                   <Image src={p.desktop} alt={`${p.title} ${p.crm ? 'admin dashboard' : 'website homepage'}`} width={p.w || 1440} height={p.h || 900} sizes="(max-width:900px) 92vw, 52vw" className="pj-img" />
                 </div>
                 {p.mobile && (
-                  <div className="pj-phone"><i className="pj-bt" /><i className="pj-pw" /><Image src={p.mobile} alt={`${p.title} on mobile`} width={780} height={1688} sizes="160px" /></div>
+                  <div className="pj-phone">
+                    <i className="pj-bt" /><i className="pj-pw" />
+                    <div className="pj-scr">
+                      <div className="pj-sb" aria-hidden="true">
+                        <b className="pj-tm">9:41</b>
+                        <span className="pj-isl" />
+                        <span className="pj-ic">
+                          <svg viewBox="0 0 18 11" className="pj-sg"><rect x="0" y="7" width="3" height="4" rx=".8"/><rect x="5" y="5" width="3" height="6" rx=".8"/><rect x="10" y="2.5" width="3" height="8.5" rx=".8"/><rect x="15" y="0" width="3" height="11" rx=".8"/></svg>
+                          <svg viewBox="0 0 16 11" className="pj-wf"><path d="M8 10.2a1.3 1.3 0 1 0 0-2.6 1.3 1.3 0 0 0 0 2.6zM3.6 6.2a6.2 6.2 0 0 1 8.8 0l-1.1 1.1a4.6 4.6 0 0 0-6.6 0zM.9 3.4a10 10 0 0 1 14.2 0l-1.1 1.1a8.4 8.4 0 0 0-12 0z"/></svg>
+                          <svg viewBox="0 0 27 12" className="pj-bat"><rect x=".5" y=".5" width="22" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="19" height="8" rx="2" fill="currentColor"/><path d="M24.2 4v4c.9-.3 1.5-1.1 1.5-2s-.6-1.7-1.5-2z" fill="currentColor" opacity=".5"/></svg>
+                        </span>
+                      </div>
+                      <Image src={p.mobile} alt={`${p.title} on mobile`} width={780} height={1688} sizes="160px" />
+                    </div>
+                  </div>
                 )}
               </div>
               <div className="cs pj-txt">

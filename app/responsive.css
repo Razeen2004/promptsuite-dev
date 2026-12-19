@@ -373,7 +373,7 @@ html{scrollbar-width:thin;scrollbar-color:#3a3550 #09090B}
 .pj-nt::after{content:"";position:absolute;left:50%;top:50%;width:.8cqw;height:.8cqw;min-width:2px;min-height:2px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 35% 35%,#2d3f66,#0b0f1a)}
 .pj-base{position:relative;height:max(5px,1.7cqw);margin:0 -3.6%;border-radius:0 0 2.6cqw 2.6cqw/0 0 1.8cqw 1.8cqw;background:linear-gradient(180deg,#e2e2e8 0%,#a9a9b4 55%,#6d6d79 100%);border-top:1px solid #15151a;box-shadow:0 40px 60px -26px #000}
 .pj-base::before{content:"";position:absolute;left:50%;top:-1px;width:15cqw;height:max(2px,.7cqw);transform:translateX(-50%);border-radius:0 0 1.2cqw 1.2cqw;background:linear-gradient(#6d6d79,#9a9aa6)}
-.pj-img{display:block;width:100%;height:auto}
+.pj-img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;object-position:left top}
 .pj-phone{position:absolute;right:4%;bottom:22px;width:19%;min-width:96px;padding:5px;border-radius:26px;background:linear-gradient(150deg,#3b3b46 0%,#17171d 45%,#0a0a0e 100%);border:1px solid #5a5a68;box-shadow:inset 0 0 0 1.5px #000,inset 0 0 6px rgba(255,255,255,.08),0 34px 60px -18px #000,0 0 0 1px rgba(0,0,0,.6);transition:transform .6s cubic-bezier(.2,.7,.2,1)}
 .pj-phone{container-type:inline-size}
 .pj-scr{border-radius:21px;overflow:hidden;background:#000}

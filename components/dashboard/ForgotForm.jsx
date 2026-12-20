@@ -10,13 +10,16 @@ export default function ForgotForm() {
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
 
-  function onSubmit(e) {
+  async function onSubmit(e) {
     e.preventDefault();
     if (!EMAIL_RE.test(email.trim())) { setError('Enter a valid email address.'); return; }
     setError('');
     setBusy(true);
-    // TODO: request a real password-reset email. For now this only shows the confirmation.
-    setTimeout(() => { setBusy(false); setSent(true); }, 600);
+    try {
+      await fetch('/api/auth/forgot', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email }) });
+      setSent(true);
+    } catch { setError('Could not reach the server. Try again.'); }
+    setBusy(false);
   }
 
   if (sent) {

@@ -2,6 +2,20 @@
   "name": "promptsuite-website",
   "version": "0.1.0",
   "private": true,
-  "scripts": { "dev": "next dev", "build": "next build", "start": "next start" },
-  "dependencies": { "next": "latest", "react": "latest", "react-dom": "latest" }
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
+  },
+  "dependencies": {
+    "csv-parse": "^7.0.3",
+    "next": "latest",
+    "pg": "^8.23.1",
+    "react": "latest",
+    "react-dom": "latest",
+    "resend": "^6.50.0"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3"
+  }
 }

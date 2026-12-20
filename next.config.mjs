@@ -1,6 +1,7 @@
 /** @type {import('next').NextConfig} */
 export default {
-  output: 'standalone', // minimal self-contained server for Docker
+  output: 'standalone',
+  serverExternalPackages: ['pg', '@electric-sql/pglite'], // minimal self-contained server for Docker
   compress: true,
   poweredByHeader: false,
   images: {

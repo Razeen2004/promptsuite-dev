@@ -14,7 +14,7 @@ export default function LoginForm() {
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
 
-  function onSubmit(e) {
+  async function onSubmit(e) {
     e.preventDefault();
     const errs = {};
     if (!EMAIL_RE.test(email.trim())) errs.email = 'Enter a valid email address.';
@@ -22,8 +22,13 @@ export default function LoginForm() {
     setErrors(errs);
     if (Object.keys(errs).length) return;
     setBusy(true);
-    // TODO: connect to real authentication. For now this only moves on to the dashboard.
-    setTimeout(() => router.push('/dashboard'), 500);
+    try {
+      const res = await fetch('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password, remember }) });
+      if (res.ok) { router.replace('/dashboard'); router.refresh(); return; }
+      const data = await res.json().catch(() => ({}));
+      setErrors({ form: data.error || 'Could not sign in. Try again.' });
+    } catch { setErrors({ form: 'Could not reach the server. Try again.' }); }
+    setBusy(false);
   }
 
   return (
@@ -46,6 +51,7 @@ export default function LoginForm() {
           {errors.password && <span className="er" role="alert">{errors.password}</span>}
         </label>
         <label className="chk"><input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />Keep me signed in on this device</label>
+        {errors.form && <div className="er" role="alert">{errors.form}</div>}
         <button type="submit" className="bt p" style={{ height: 46, opacity: busy ? 0.7 : 1 }} disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
       </div>
 

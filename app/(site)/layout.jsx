@@ -1,14 +1,11 @@
-import { Instrument_Serif, Inter, IBM_Plex_Mono } from 'next/font/google';
-import './globals.css';
+import '../globals.css';
+import { serif, sans, mono } from '@/lib/fonts';
 import SvgDefs from '@/components/SvgDefs';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import Reveal from '@/components/Reveal';
 import Preloader from '@/components/Preloader';
 
-const serif = Instrument_Serif({ subsets: ['latin'], weight: '400', style: ['normal', 'italic'], variable: '--f-serif', display: 'swap' });
-const sans = Inter({ subsets: ['latin'], weight: ['300', '400', '500', '600'], variable: '--f-sans', display: 'swap' });
-const mono = IBM_Plex_Mono({ subsets: ['latin'], weight: ['400', '500'], variable: '--f-mono', display: 'swap' });
 
 export const metadata = {
   title: 'PromptSuite — Websites, AI agents, marketing and CRM',

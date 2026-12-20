@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import { BLUR } from '@/lib/blurs';
 import { PROJECTS } from '@/lib/projects';
 
 function Arrow() {
@@ -23,7 +24,7 @@ export default function Work() {
                   <div className="pj-lid">
                     <div className="pj-screen">
                       <div className="pj-mb" aria-hidden="true"><span><b>Safari</b></span><span className="pj-nt" /><em>{p.host}</em></div>
-                      <Image src={p.desktop} alt={`${p.title} ${p.crm ? 'admin dashboard' : 'website homepage'}`} width={p.w || 1440} height={p.h || 900} sizes="(max-width:900px) 92vw, 52vw" className="pj-img" />
+                      <Image src={p.desktop} alt={`${p.title} ${p.crm ? 'admin dashboard' : 'website homepage'}`} width={p.w || 1440} height={p.h || 900} sizes="(max-width:900px) 92vw, 52vw" className="pj-img" placeholder="blur" blurDataURL={BLUR[p.desktop]} />
                     </div>
                   </div>
                   <div className="pj-base" />
@@ -41,7 +42,7 @@ export default function Work() {
                           <svg viewBox="0 0 27 12" className="pj-bat"><rect x=".5" y=".5" width="22" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="19" height="8" rx="2" fill="currentColor"/><path d="M24.2 4v4c.9-.3 1.5-1.1 1.5-2s-.6-1.7-1.5-2z" fill="currentColor" opacity=".5"/></svg>
                         </span>
                       </div>
-                      <Image src={p.mobile} alt={`${p.title} on mobile`} width={780} height={1688} sizes="160px" />
+                      <Image src={p.mobile} alt={`${p.title} on mobile`} width={780} height={1688} sizes="160px" placeholder="blur" blurDataURL={BLUR[p.mobile]} />
                     </div>
                   </div>
                 )}

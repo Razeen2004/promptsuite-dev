@@ -1,0 +1,69 @@
+import { NextResponse } from 'next/server';
+import { one, query } from '@/lib/db';
+import { getUser } from '@/lib/auth/session';
+import { mailboxIdsFor } from '@/lib/access';
+import { ISSUES } from '@/lib/leads/classify';
+import { resendConfigured } from '@/lib/mail/client';
+
+const bad = (error, status = 422) => NextResponse.json({ error }, { status });
+const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+export async function POST(req) {
+  const user = await getUser();
+  if (!user) return bad('Not signed in', 401);
+  const b = await req.json().catch(() => ({}));
+
+  const name = String(b.name || '').trim();
+  if (!name) return bad('Give the campaign a name.');
+  if (!(await mailboxIdsFor(user)).includes(b.mailboxId)) return bad('Choose one of your mailboxes.');
+  const daily = parseInt(b.dailyLimit);
+  if (!(daily >= 1 && daily <= 500)) return bad('Daily limit must be between 1 and 500.');
+  if (!TIME.test(b.windowStart) || !TIME.test(b.windowEnd) || b.windowStart >= b.windowEnd) return bad('Send window must start before it ends (HH:MM).');
+  const issues = (Array.isArray(b.issues) ? b.issues : []).filter((i) => ISSUES.includes(i));
+  const tier = ['A', 'B'].includes(b.tier) ? b.tier : null;
+  const max = Math.min(parseInt(b.maxLeads) || 5000, 5000);
+
+  const c = await one(
+    `insert into campaigns (name, mailbox_id, daily_limit, window_start, window_end, timezone, created_by, filter)
+     values ($1,$2,$3,$4,$5,$6,$7,$8) returning id`,
+    [name, b.mailboxId, daily, b.windowStart, b.windowEnd, String(b.timezone || 'Asia/Karachi'), user.id, JSON.stringify({ issues, tier })],
+  );
+
+  // Pick leads: have an email, never contacted, not suppressed, not already waiting in another campaign.
+  const params = [c.id, max];
+  let extra = '';
+  if (issues.length) { params.push(issues); extra += ` and l.issues && $${params.length}::text[]`; }
+  if (tier) { params.push(tier); extra += ` and l.tier = $${params.length}`; }
+  const ins = await query(
+    `insert into campaign_leads (campaign_id, lead_id)
+     select $1, l.id from leads l
+     where l.status = 'new' and l.email is not null
+       and not exists (select 1 from suppressions s where s.email = lower(l.email))
+       and not exists (select 1 from campaign_leads x where x.lead_id = l.id and x.status in ('queued','sending','sent'))
+       ${extra}
+     order by l.score desc nulls last, l.created_at limit $2
+     returning lead_id`,
+    params,
+  );
+  return NextResponse.json({ ok: true, id: c.id, leads: ins.rows.length });
+}
+
+export async function PATCH(req) {
+  const user = await getUser();
+  if (!user) return bad('Not signed in', 401);
+  const b = await req.json().catch(() => ({}));
+  const c = await one('select * from campaigns where id = $1', [b.id]);
+  if (!c) return bad('Campaign not found', 404);
+  if (user.role !== 'admin' && !(await mailboxIdsFor(user)).includes(c.mailbox_id)) return bad('Not allowed', 403);
+
+  if (b.action === 'start' || b.action === 'resume') {
+    if (resendConfigured() && !process.env.MAIL_ADDRESS) return bad('Set MAIL_ADDRESS (your business mailing address) first. It must appear in every marketing email.');
+    await query("update campaigns set status = 'running', next_send_at = null where id = $1", [c.id]);
+  } else if (b.action === 'pause') {
+    await query("update campaigns set status = 'paused' where id = $1", [c.id]);
+  } else if (b.action === 'delete') {
+    if (c.status === 'running') return bad('Pause the campaign before deleting it.');
+    await query('delete from campaigns where id = $1', [c.id]);
+  } else return bad('Unknown action');
+  return NextResponse.json({ ok: true });
+}

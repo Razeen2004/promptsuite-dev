@@ -9,7 +9,7 @@ export default async function MailboxesPage() {
   const me = await requireUser();
   const [{ rows: boxes }, { rows: users }] = await Promise.all([
     query(
-      `select m.id, m.address, m.display_name, m.forward_to, m.receive_only, m.daily_limit, m.user_id, u.name as user_name,
+      `select m.id, m.address, m.display_name, m.forward_to, m.reply_to, m.receive_only, m.daily_limit, m.user_id, u.name as user_name,
          (select count(*)::int from messages x where x.mailbox_id = m.id and x.direction = 'out' and x.status <> 'note' and x.created_at >= date_trunc('day', now())) as sent_today
        from mailboxes m left join users u on u.id = m.user_id ${me.role === 'admin' ? '' : 'where m.user_id = $1'} order by m.address`,
       me.role === 'admin' ? [] : [me.id],

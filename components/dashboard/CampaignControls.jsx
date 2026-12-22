@@ -27,3 +27,32 @@ export default function CampaignControls({ id, status }) {
     </div>
   );
 }
+
+// How long to wait between two emails. Empty = spread evenly over the send window.
+export function GapControl({ id, gap, auto }) {
+  const router = useRouter();
+  const [v, setV] = useState(gap ?? '');
+  const [msg, setMsg] = useState({ text: '', bad: false });
+  const [busy, setBusy] = useState(false);
+
+  async function save(e) {
+    e.preventDefault();
+    setBusy(true); setMsg({ text: '' });
+    const res = await fetch('/api/campaigns', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, action: 'gap', gapMinutes: v }) });
+    const data = await res.json().catch(() => ({}));
+    setBusy(false);
+    if (!res.ok) return setMsg({ text: data.error || 'Could not save.', bad: true });
+    setMsg({ text: 'Saved.' });
+    router.refresh();
+  }
+
+  return (
+    <form onSubmit={save} style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+      <label htmlFor="gap">Gap between emails</label>
+      <input id="gap" className="inp" type="number" min="1" max="1440" value={v} onChange={(e) => setV(e.target.value)} placeholder={`Auto (~${auto})`} style={{ width: 120, height: 34 }} />
+      <span className="sub">minutes</span>
+      <button className="bt" style={{ height: 34 }} disabled={busy || String(v) === String(gap ?? '')}>Save</button>
+      {msg.text && <span className={msg.bad ? 'er' : 'sub'} role="status">{msg.text}</span>}
+    </form>
+  );
+}

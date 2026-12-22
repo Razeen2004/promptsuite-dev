@@ -53,6 +53,12 @@ console.log('waiting for worker...');
 await new Promise((r) => setTimeout(r, 75000));
 ok(sql("select count(*) from messages where direction='out' and status='dry_run'") === '1', 'worker sent exactly 1');
 ok(sql("select count(*) from messages m join leads l on l.id=m.lead_id where m.template_key is not null and l.stage='Contacted' and l.status='sent' and l.last_activity_at is not null") === '1', 'contact updated after send, template recorded');
+// adjustable gap, and a separate reply address
+ok((await call(admin, 'PATCH', '/api/campaigns', { id: c.j.id, action: 'gap', gapMinutes: 7 })).s === 200 && sql("select gap_minutes||' '||round(extract(epoch from next_send_at - (select max(sent_at) from campaign_leads))/60) from campaigns") === '7 7', 'gap saved and next email re-timed');
+ok((await call(admin, 'PATCH', '/api/campaigns', { id: c.j.id, action: 'gap', gapMinutes: 0 })).s === 422, 'zero gap refused');
+ok((await call(admin, 'GET', '/dashboard')).t.includes('Next email in about'), 'dashboard shows when the next email is due');
+ok((await call(admin, 'PATCH', '/api/campaigns', { id: c.j.id, action: 'gap', gapMinutes: '' })).s === 200 && sql('select gap_minutes is null from campaigns') === 't', 'gap back to automatic');
+ok((await call(admin, 'PATCH', '/api/mailboxes', { id: m1.j.id, action: 'replyTo', replyTo: 'a@reply.mail.test' })).s === 200 && sql(`select reply_to from mailboxes where id='${m1.j.id}'`) === 'a@reply.mail.test', 'reply address saved');
 ok((await call(admin, 'PATCH', '/api/campaigns', { id: c.j.id, action: 'pause' })).s === 200 && sql('select status from campaigns') === 'paused', 'pause');
 const [leadId, email] = sql("select l.id, l.email from messages m join leads l on l.id=m.lead_id limit 1").split('|');
 function hook(type, data) {

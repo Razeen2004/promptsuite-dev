@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { requireUser } from '@/lib/auth/session';
 import { query, one } from '@/lib/db';
 import { mailboxIdsFor } from '@/lib/access';
-import CampaignControls from '@/components/dashboard/CampaignControls';
+import { inWindow } from '@/lib/send/engine';
+import CampaignControls, { GapControl } from '@/components/dashboard/CampaignControls';
 import LiveRefresh from '@/components/dashboard/LiveRefresh';
 
 export const metadata = { title: 'Campaigns' };
@@ -87,6 +88,13 @@ export default async function CampaignPage({ searchParams }) {
        where cl.campaign_id = $1 and cl.status = 'queued' order by l.score desc nulls last, l.created_at limit 5`, [c.id]),
   ]);
   const limit = c.daily_limit;
+  const mins = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
+  const autoGap = Math.max(1, Math.round((mins(c.window_end) - mins(c.window_start)) / Math.max(1, limit)));
+  const perWindow = c.gap_minutes ? Math.floor((mins(c.window_end) - mins(c.window_start)) / c.gap_minutes) + 1 : limit;
+  const due = c.next_send_at ? new Date(c.next_send_at) - Date.now() : 0;
+  const nextText = c.status !== 'running' ? `Campaign is ${c.status}` : !stats.queued ? 'Nothing left to send'
+    : !inWindow(c) ? `Waiting for the send window (${c.window_start}–${c.window_end})` : today.n >= limit ? 'Daily limit reached, resumes tomorrow'
+    : due > 0 ? `Next email in about ${Math.ceil(due / 60000)} min` : 'Next email within a few seconds';
   const pct = Math.min(100, (today.n / limit) * 100);
   const max = Math.max(limit, ...days.rows.map((r) => r.n));
   const bars = [...days.rows].reverse();
@@ -109,6 +117,11 @@ export default async function CampaignPage({ searchParams }) {
           <p style={{ margin: '8px 0 0', color: '#96949F' }}>sending as {c.address || '—'} · {limit} emails a day, {c.window_start}–{c.window_end} {tz.split('/').pop().replace('_', ' ')}{process.env.RESEND_API_KEY ? '' : ' · dry run, nothing is really sent'}</p>
         </div>
         <CampaignControls id={c.id} status={c.status} />
+      </div>
+
+      <div className="cd" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 14, flexWrap: 'wrap', padding: '12px 18px' }}>
+        <GapControl key={`${c.id}:${c.gap_minutes}`} id={c.id} gap={c.gap_minutes} auto={autoGap} />
+        <span className="sub">{nextText}{perWindow < limit ? ` · this gap fits only ${perWindow} of your ${limit} a day` : ''}</span>
       </div>
 
       <div className="gr" style={{ gridTemplateColumns: 'repeat(auto-fit,minmax(min(200px,100%),1fr))' }}>

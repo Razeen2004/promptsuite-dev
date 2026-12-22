@@ -42,7 +42,7 @@ export default async function SettingsPage() {
       <div style={{ display: 'grid', gap: 20 }}>
         <div className="cd">
           <div style={{ fontWeight: 500, marginBottom: 4 }}>Webhook</div>
-          <p style={{ margin: '0 0 8px', color: '#96949F', fontSize: 13 }}>In Resend → Webhooks, add this endpoint and tick these events. Replies, bounces and complaints come back here.</p>
+          <p style={{ margin: '0 0 8px', color: '#96949F', fontSize: 13 }}>In Resend → Webhooks, add this endpoint and tick these events. Delivery, bounce and complaint updates come back here. Replies are also checked every 30 seconds without it, for domains with receiving turned on in Resend.</p>
           <div className="rw" style={{ gridTemplateColumns: 'minmax(0,1fr)' }}><span style={{ ...code, color: '#F2F0F5' }}>{appUrl()}/api/webhooks/resend</span></div>
           {['email.delivered', 'email.bounced', 'email.complained', 'email.received'].map((e) => (
             <div key={e} className="rw" style={{ gridTemplateColumns: 'minmax(0,1fr) auto' }}><span style={{ ...code, color: '#F2F0F5' }}>{e}</span><span className={`tg ${ev ? 'on' : ''}`}>{ev ? 'Used' : 'Add'}</span></div>

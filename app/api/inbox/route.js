@@ -63,7 +63,7 @@ export async function POST(req) {
 
   const mailboxId = [last?.mailbox_id, ...allowed].find((id) => id && allowed.includes(id));
   if (!mailboxId) return bad('You have no mailbox to send from. Ask an admin to assign one.', 403);
-  const mailbox = await one('select id, address, display_name, receive_only from mailboxes where id = $1', [mailboxId]);
+  const mailbox = await one('select id, address, display_name, reply_to, receive_only from mailboxes where id = $1', [mailboxId]);
 
   const forward = b.mode === 'forward';
   const to = forward ? String(b.to || '').trim() : lead.email;
@@ -95,7 +95,7 @@ async function sendNew(user, b, body) {
   if (!isEmail(to)) return bad('Enter a valid email address.');
   if (!subject) return bad('Add a subject.');
   if (!(await mailboxIdsFor(user)).includes(b.mailboxId)) return bad('Choose one of your mailboxes.', 403);
-  const mailbox = await one('select id, address, display_name from mailboxes where id = $1', [b.mailboxId]);
+  const mailbox = await one('select id, address, display_name, reply_to from mailboxes where id = $1', [b.mailboxId]);
   if (await one('select 1 from suppressions where email = $1', [to])) return bad('This person unsubscribed or bounced, so you can’t email them.', 409);
 
   let lead = await one('select id from leads where lower(email) = $1', [to]);

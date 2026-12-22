@@ -6,6 +6,8 @@ import { ISSUES } from '@/lib/leads/classify';
 import { resendConfigured } from '@/lib/mail/client';
 
 const bad = (error, status = 422) => NextResponse.json({ error }, { status });
+// Minutes between emails: empty means automatic.
+const gap = (v) => (v === '' || v == null ? null : Number.isInteger(Number(v)) && Number(v) >= 1 && Number(v) <= 1440 ? Number(v) : undefined);
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 export async function POST(req) {
@@ -20,14 +22,16 @@ export async function POST(req) {
   const daily = parseInt(b.dailyLimit);
   if (!(daily >= 1 && daily <= 500)) return bad('Daily limit must be between 1 and 500.');
   if (!TIME.test(b.windowStart) || !TIME.test(b.windowEnd) || b.windowStart >= b.windowEnd) return bad('Send window must start before it ends (HH:MM).');
+  const gapMinutes = gap(b.gapMinutes);
+  if (gapMinutes === undefined) return bad('Gap must be a whole number of minutes from 1 to 1440, or empty.');
   const issues = (Array.isArray(b.issues) ? b.issues : []).filter((i) => ISSUES.includes(i));
   const tier = ['A', 'B'].includes(b.tier) ? b.tier : null;
   const max = Math.min(parseInt(b.maxLeads) || 5000, 5000);
 
   const c = await one(
-    `insert into campaigns (name, mailbox_id, daily_limit, window_start, window_end, timezone, created_by, filter)
-     values ($1,$2,$3,$4,$5,$6,$7,$8) returning id`,
-    [name, b.mailboxId, daily, b.windowStart, b.windowEnd, String(b.timezone || 'Asia/Karachi'), user.id, JSON.stringify({ issues, tier })],
+    `insert into campaigns (name, mailbox_id, daily_limit, window_start, window_end, timezone, created_by, filter, gap_minutes)
+     values ($1,$2,$3,$4,$5,$6,$7,$8,$9) returning id`,
+    [name, b.mailboxId, daily, b.windowStart, b.windowEnd, String(b.timezone || 'Asia/Karachi'), user.id, JSON.stringify({ issues, tier }), gapMinutes],
   );
 
   // Pick leads: have an email, never contacted, not suppressed, not already waiting in another campaign.
@@ -60,6 +64,14 @@ export async function PATCH(req) {
   if (b.action === 'start' || b.action === 'resume') {
     if (resendConfigured() && !process.env.MAIL_ADDRESS) return bad('Set MAIL_ADDRESS (your business mailing address) first. It must appear in every marketing email.');
     await query("update campaigns set status = 'running', next_send_at = null where id = $1", [c.id]);
+  } else if (b.action === 'gap') {
+    const minutes = gap(b.gapMinutes);
+    if (minutes === undefined) return bad('Gap must be a whole number of minutes from 1 to 1440, or empty.');
+    // Re-time the next email from the last one sent, so a change takes effect straight away.
+    await query(
+      `update campaigns set gap_minutes = $2,
+         next_send_at = (select max(sent_at) from campaign_leads where campaign_id = $1) + make_interval(mins => $2)
+       where id = $1`, [c.id, minutes]);
   } else if (b.action === 'pause') {
     await query("update campaigns set status = 'paused' where id = $1", [c.id]);
   } else if (b.action === 'delete') {

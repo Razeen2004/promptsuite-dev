@@ -6,7 +6,7 @@ import { ISSUES, ISSUE_LABEL } from '@/lib/leads/classify';
 
 export default function NewCampaignForm({ boxes, ready, dryRun }) {
   const router = useRouter();
-  const [f, setF] = useState({ name: '', mailboxId: boxes[0]?.id || '', dailyLimit: 80, windowStart: '09:00', windowEnd: '17:00', timezone: 'Asia/Karachi', tier: '', maxLeads: 5000 });
+  const [f, setF] = useState({ name: '', mailboxId: boxes[0]?.id || '', dailyLimit: 80, windowStart: '09:00', windowEnd: '17:00', timezone: 'Asia/Karachi', tier: '', maxLeads: 5000, gapMinutes: '' });
   const [issues, setIssues] = useState([]);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -56,11 +56,12 @@ export default function NewCampaignForm({ boxes, ready, dryRun }) {
         <div style={{ fontWeight: 500, marginBottom: 14 }}>Schedule</div>
         <div className="gr" style={{ gridTemplateColumns: 'repeat(auto-fit,minmax(min(160px,100%),1fr))' }}>
           <label className="fl">Emails per day<input className="inp" type="number" min="1" max="500" value={f.dailyLimit} onChange={set('dailyLimit')} /></label>
+          <label className="fl">Gap in minutes<input className="inp" type="number" min="1" max="1440" value={f.gapMinutes} onChange={set('gapMinutes')} placeholder="Auto" /></label>
           <label className="fl">From<input className="inp" type="time" value={f.windowStart} onChange={set('windowStart')} /></label>
           <label className="fl">Until<input className="inp" type="time" value={f.windowEnd} onChange={set('windowEnd')} /></label>
           <label className="fl">Time zone<select className="inp" value={f.timezone} onChange={set('timezone')}><option value="Asia/Karachi">Pakistan (PKT)</option><option value="America/Chicago">Houston (Central)</option><option value="America/New_York">US Eastern</option><option value="UTC">UTC</option></select></label>
         </div>
-        <p className="sub" style={{ margin: '14px 0 0' }}>Emails are spread evenly through the window with small random gaps, so about one goes out every {Math.max(1, Math.round(((parseInt(f.windowEnd) * 60 + parseInt(f.windowEnd.slice(3)) - parseInt(f.windowStart) * 60 - parseInt(f.windowStart.slice(3))) / Math.max(1, f.dailyLimit)) || 0))} minutes. Sending pauses by itself if bounces pass 5%.</p>
+        <p className="sub" style={{ margin: '14px 0 0' }}>{f.gapMinutes ? `One email goes out every ${f.gapMinutes} minutes, up to the daily limit.` : <>Leave the gap empty to spread emails through the window with small random gaps, about one every {Math.max(1, Math.round(((parseInt(f.windowEnd) * 60 + parseInt(f.windowEnd.slice(3)) - parseInt(f.windowStart) * 60 - parseInt(f.windowStart.slice(3))) / Math.max(1, f.dailyLimit)) || 0))} minutes.</>} Sending pauses by itself if bounces pass 5%.</p>
       </div>
 
       {dryRun && <div className="cd" style={{ borderColor: 'rgba(227,178,107,.5)', color: '#E8BE7F' }}>Resend isn’t connected, so this campaign will run as a dry run: emails are prepared and logged but never sent.</div>}

@@ -3,6 +3,7 @@ import { one, query } from '@/lib/db';
 import { getUser } from '@/lib/auth/session';
 import { mailboxIdsFor } from '@/lib/access';
 import { ISSUES } from '@/lib/leads/classify';
+import { validTimezone } from '@/lib/send/schedule';
 
 const bad = (error, status = 422) => NextResponse.json({ error }, { status });
 // Minutes between emails: empty means automatic.
@@ -23,20 +24,26 @@ export async function POST(req) {
   if (!TIME.test(b.windowStart) || !TIME.test(b.windowEnd) || b.windowStart >= b.windowEnd) return bad('Send window must start before it ends (HH:MM).');
   const gapMinutes = gap(b.gapMinutes);
   if (gapMinutes === undefined) return bad('Gap must be a whole number of minutes from 1 to 1440, or empty.');
+  const timezone = String(b.timezone || 'Asia/Karachi');
+  if (!validTimezone(timezone)) return bad('Unknown time zone.');
+  const startOn = b.startOn ? String(b.startOn) : null;
+  if (startOn && !(/^\d{4}-\d{2}-\d{2}$/.test(startOn) && !Number.isNaN(Date.parse(startOn)))) return bad('Start date is not valid.');
+  const list = String(b.list || '');
   const issues = (Array.isArray(b.issues) ? b.issues : []).filter((i) => ISSUES.includes(i));
   const tier = ['A', 'B'].includes(b.tier) ? b.tier : null;
   const max = Math.min(parseInt(b.maxLeads) || 5000, 5000);
 
   const c = await one(
-    `insert into campaigns (name, mailbox_id, daily_limit, window_start, window_end, timezone, created_by, filter, gap_minutes)
-     values ($1,$2,$3,$4,$5,$6,$7,$8,$9) returning id`,
-    [name, b.mailboxId, daily, b.windowStart, b.windowEnd, String(b.timezone || 'Asia/Karachi'), user.id, JSON.stringify({ issues, tier }), gapMinutes],
+    `insert into campaigns (name, mailbox_id, daily_limit, window_start, window_end, timezone, created_by, filter, gap_minutes, weekdays_only, start_on)
+     values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) returning id`,
+    [name, b.mailboxId, daily, b.windowStart, b.windowEnd, timezone, user.id, JSON.stringify({ issues, tier, list }), gapMinutes, b.weekdaysOnly === true, startOn],
   );
 
   // Pick leads: have an email, never contacted, not suppressed, not already waiting in another campaign.
   const params = [c.id, max];
   let extra = '';
   if (issues.length) { params.push(issues); extra += ` and l.issues && $${params.length}::text[]`; }
+  if (list) { params.push(list); extra += ` and l.source = $${params.length}`; }
   if (tier) { params.push(tier); extra += ` and l.tier = $${params.length}`; }
   const ins = await query(
     `insert into campaign_leads (campaign_id, lead_id)

@@ -49,9 +49,20 @@ const c = await call(admin, 'POST', '/api/campaigns', { ...base, mailboxId: m1.j
 ok(c.j.leads === 3, 'campaign with 3 leads', c.t);
 ok((await call(admin, 'PATCH', '/api/campaigns', { id: c.j.id, action: 'start' })).s === 200, 'start');
 ok((await call(admin, 'PATCH', '/api/campaigns', { id: c.j.id, action: 'delete' })).s === 422, 'cannot delete running');
+// a campaign for one list, and one that must not send before its start date
+const byList = await call(admin, 'POST', '/api/campaigns', { ...base, name: 'Miami later', list: 'Miami', maxLeads: 5, mailboxId: m1.j.id, startOn: '2099-01-05', weekdaysOnly: true });
+ok(byList.j.leads === 5 && sql(`select count(*) from campaign_leads cl join leads l on l.id=cl.lead_id where cl.campaign_id='${byList.j.id}' and l.source<>'Miami'`) === '0', 'campaign takes only the chosen list', byList.t);
+ok((await call(admin, 'PATCH', '/api/campaigns', { id: byList.j.id, action: 'start' })).s === 200, 'start future campaign');
+ok((await call(admin, 'POST', '/api/campaigns', { ...base, mailboxId: m1.j.id, timezone: 'Mars/Base' })).s === 422, 'bad time zone refused');
+ok((await call(admin, 'GET', '/dashboard/campaigns/new')).t.includes('What they’ll get'), 'new campaign preview page');
 console.log('waiting for worker...');
 await new Promise((r) => setTimeout(r, 75000));
 ok(sql("select count(*) from messages where direction='out' and status='dry_run'") === '1', 'worker sent exactly 1');
+ok(sql(`select count(*) from campaign_leads where campaign_id='${byList.j.id}' and status='sent'`) === '0', 'nothing sent before the start date');
+ok(sql("select extract(epoch from now()-ticked_at) < 60 from worker_state") === 't', 'scheduler heartbeat');
+const dash = (await call(admin, 'GET', `/dashboard?c=${byList.j.id}`)).t;
+ok(dash.includes('Next send window') && !dash.includes('checked in'), 'dashboard shows the next window');
+ok((await call(admin, 'PATCH', '/api/campaigns', { id: byList.j.id, action: 'pause' })).s === 200 && (await call(admin, 'PATCH', '/api/campaigns', { id: byList.j.id, action: 'delete' })).s === 200, 'remove future campaign');
 ok(sql("select count(*) from messages m join leads l on l.id=m.lead_id where m.template_key is not null and l.stage='Contacted' and l.status='sent' and l.last_activity_at is not null") === '1', 'contact updated after send, template recorded');
 // adjustable gap, and a separate reply address
 ok((await call(admin, 'PATCH', '/api/campaigns', { id: c.j.id, action: 'gap', gapMinutes: 7 })).s === 200 && sql("select gap_minutes||' '||round(extract(epoch from next_send_at - (select max(sent_at) from campaign_leads))/60) from campaigns") === '7 7', 'gap saved and next email re-timed');

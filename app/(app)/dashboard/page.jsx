@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { requireUser } from '@/lib/auth/session';
 import { query, one } from '@/lib/db';
 import { mailboxIdsFor } from '@/lib/access';
-import { inWindow } from '@/lib/send/engine';
+import { canSend, niceDate, nextOpen, plan, perDay, rulesOf } from '@/lib/send/schedule';
 import CampaignControls, { GapControl } from '@/components/dashboard/CampaignControls';
 import LiveRefresh from '@/components/dashboard/LiveRefresh';
 
@@ -23,7 +23,7 @@ export default async function CampaignPage({ searchParams }) {
   const me = await requireUser();
   const ids = await mailboxIdsFor(me);
   const { rows: all } = await query(
-    `select c.*, m.address, m.display_name from campaigns c left join mailboxes m on m.id = c.mailbox_id
+    `select c.*, to_char(c.start_on, 'YYYY-MM-DD') as start_date, m.address, m.display_name, m.daily_limit as mailbox_limit from campaigns c left join mailboxes m on m.id = c.mailbox_id
      where c.mailbox_id = any($1::uuid[]) order by (c.status = 'running') desc, c.created_at desc`,
     [ids],
   );
@@ -90,15 +90,20 @@ export default async function CampaignPage({ searchParams }) {
   const limit = c.daily_limit;
   const mins = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
   const autoGap = Math.max(1, Math.round((mins(c.window_end) - mins(c.window_start)) / Math.max(1, limit)));
-  const perWindow = c.gap_minutes ? Math.floor((mins(c.window_end) - mins(c.window_start)) / c.gap_minutes) + 1 : limit;
+  const rules = rulesOf(c);
+  const daily = perDay({ dailyLimit: limit, mailboxLimit: c.mailbox_limit, gap: c.gap_minutes, windowStart: c.window_start, windowEnd: c.window_end });
+  const open = nextOpen(rules);
+  const forecast = plan(stats.queued, rules, daily);
+  const beat = await one('select extract(epoch from now() - ticked_at)::int as age from worker_state where id = 1');
+  const stalled = !beat || beat.age > 120; // it ticks every 15 seconds
+  const done = forecast?.days || 0;
   const due = c.next_send_at ? new Date(c.next_send_at) - Date.now() : 0;
   const nextText = c.status !== 'running' ? `Campaign is ${c.status}` : !stats.queued ? 'Nothing left to send'
-    : !inWindow(c) ? `Waiting for the send window (${c.window_start}–${c.window_end})` : today.n >= limit ? 'Daily limit reached, resumes tomorrow'
+    : !canSend(rules) ? `Next send window: ${niceDate(open.date)} at ${open.time}` : today.n >= daily ? 'Daily limit reached, resumes next sending day'
     : due > 0 ? `Next email in about ${Math.ceil(due / 60000)} min` : 'Next email within a few seconds';
   const pct = Math.min(100, (today.n / limit) * 100);
   const max = Math.max(limit, ...days.rows.map((r) => r.n));
   const bars = [...days.rows].reverse();
-  const done = Math.max(0, Math.ceil(stats.queued / limit));
 
   return (
     <div className="vw" style={{ display: 'grid', gap: 20 }}>
@@ -114,14 +119,16 @@ export default async function CampaignPage({ searchParams }) {
             <h2 className="sf" style={{ margin: 0, fontSize: 36, lineHeight: 1 }}>{c.name}</h2>
             <span className={`tg ${TONE[c.status]}`}>{c.status}</span>
           </div>
-          <p style={{ margin: '8px 0 0', color: '#96949F' }}>sending as {c.address || '—'} · {limit} emails a day, {c.window_start}–{c.window_end} {tz.split('/').pop().replace('_', ' ')}{process.env.RESEND_API_KEY ? '' : ' · dry run, nothing is really sent'}</p>
+          <p style={{ margin: '8px 0 0', color: '#96949F' }}>sending as {c.address || '—'} · {limit} emails a day, {c.window_start}–{c.window_end} {tz.split('/').pop().replace('_', ' ')}{c.weekdays_only ? ', weekdays' : ''}{c.filter?.list ? ` · list: ${c.filter.list}` : ''}{process.env.RESEND_API_KEY ? '' : ' · dry run, nothing is really sent'}</p>
         </div>
         <CampaignControls id={c.id} status={c.status} />
       </div>
 
+      {stalled && <div className="cd" role="alert" style={{ borderColor: 'rgba(255,138,138,.6)', color: '#ff9d9d' }}>The scheduler hasn’t checked in{beat ? ` for ${Math.round(beat.age / 60)} min` : ' yet'}, so nothing is being sent. Restart the app, and make sure WORKER is not set to off.</div>}
+
       <div className="cd" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 14, flexWrap: 'wrap', padding: '12px 18px' }}>
         <GapControl key={`${c.id}:${c.gap_minutes}`} id={c.id} gap={c.gap_minutes} auto={autoGap} />
-        <span className="sub">{nextText}{perWindow < limit ? ` · this gap fits only ${perWindow} of your ${limit} a day` : ''}</span>
+        <span className="sub">{nextText}{daily < limit ? ` · only ${daily} of your ${limit} a day fit (gap or mailbox limit)` : ''}{forecast ? ` · finishes about ${niceDate(forecast.last)}` : ''}</span>
       </div>
 
       <div className="gr" style={{ gridTemplateColumns: 'repeat(auto-fit,minmax(min(200px,100%),1fr))' }}>

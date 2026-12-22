@@ -8,16 +8,24 @@ export default function LeadImport({ compact = false }) {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
   const [err, setErr] = useState('');
+  const [file, setFile] = useState(null); // chosen, waiting for its list name
+  const [list, setList] = useState('');
 
-  async function onFile(e) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setBusy(true); setMsg(''); setErr('');
+  function onFile(e) {
+    const chosen = e.target.files?.[0];
+    e.target.value = '';
+    if (!chosen) return;
+    setFile(chosen); setList(chosen.name.replace(/\.csv$/i, '')); setMsg(''); setErr('');
+  }
+
+  async function upload(e) {
+    e.preventDefault();
+    if (!list.trim()) return;
+    setBusy(true);
     const fd = new FormData();
-    const list = window.prompt('Name this list (for example: Houston or Miami). You can filter contacts by it.', '');
-    if (list === null) { e.target.value = ''; return; }
     fd.set('file', file);
-    fd.set('list', list);
+    fd.set('list', list.trim());
+    setFile(null);
     try {
       const res = await fetch('/api/leads/import', { method: 'POST', body: fd });
       const data = await res.json().catch(() => ({}));
@@ -29,7 +37,6 @@ export default function LeadImport({ compact = false }) {
       }
     } catch { setErr('Could not reach the server.'); }
     setBusy(false);
-    e.target.value = '';
   }
 
   return (
@@ -38,6 +45,16 @@ export default function LeadImport({ compact = false }) {
       <button type="button" className={`bt${compact ? '' : ' p'}`} onClick={() => input.current?.click()} disabled={busy}>{busy ? 'Importing…' : 'Import leads CSV'}</button>
       {msg && <span className="sub" role="status" style={{ color: '#D7C9FA' }}>{msg}</span>}
       {err && <span className="er" role="alert">{err}</span>}
+      {file && (
+        <div className="ovl" onKeyDown={(e) => e.key === 'Escape' && setFile(null)}>
+          <form className="dlg" role="dialog" aria-modal="true" aria-label="Name this list" onSubmit={upload} style={{ width: 'min(440px,100%)' }}>
+            <div className="dlg-h"><h2 className="sf">Name this list</h2><button type="button" className="bt" onClick={() => setFile(null)}>Cancel</button></div>
+            <label className="fl">List name<input className="inp" autoFocus maxLength={60} value={list} onChange={(e) => setList(e.target.value)} placeholder="e.g. Houston manufacturers" /></label>
+            <p className="sub" style={{ margin: 0 }}>{file.name}. You can filter contacts and start a campaign by this name.</p>
+            <button type="submit" className="bt p" style={{ justifySelf: 'start' }} disabled={!list.trim()}>Import</button>
+          </form>
+        </div>
+      )}
     </div>
   );
 }

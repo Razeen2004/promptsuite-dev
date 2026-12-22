@@ -16,6 +16,7 @@ export async function POST(req) {
   const name = String(b.name || '').trim();
   if (!name) return bad('Give the campaign a name.');
   if (!(await mailboxIdsFor(user)).includes(b.mailboxId)) return bad('Choose one of your mailboxes.');
+  if ((await one('select receive_only from mailboxes where id = $1', [b.mailboxId]))?.receive_only) return bad('That mailbox is receive-only.');
   const daily = parseInt(b.dailyLimit);
   if (!(daily >= 1 && daily <= 500)) return bad('Daily limit must be between 1 and 500.');
   if (!TIME.test(b.windowStart) || !TIME.test(b.windowEnd) || b.windowStart >= b.windowEnd) return bad('Send window must start before it ends (HH:MM).');

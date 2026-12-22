@@ -9,6 +9,12 @@ const bad = (error, status = 422) => NextResponse.json({ error }, { status });
 const STAGES = ['Lead', 'Replied', 'Interested', 'Asked for work', 'Call requested', 'Call booked', 'Won', 'Not interested', 'Auto-reply'];
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
+// Members may only act on conversations that involve one of their own mailboxes.
+async function canAccess(user, leadId) {
+  if (user.role === 'admin') return true;
+  return !!(await one('select 1 from messages where lead_id = $1 and mailbox_id = any($2::uuid[]) limit 1', [leadId, await mailboxIdsFor(user)]));
+}
+
 // Update a thread: star, archive, unread, stage, notes.
 export async function PATCH(req) {
   const user = await getUser();
@@ -22,6 +28,7 @@ export async function PATCH(req) {
   if (STAGES.includes(b.stage)) add('stage', b.stage);
   if (typeof b.notes === 'string') add('notes', b.notes.slice(0, 5000));
   if (!sets.length) return bad('Nothing to update');
+  if (!(await canAccess(user, b.id))) return bad('Conversation not found', 404);
   await query(`update leads set ${sets.join(', ')} where id = $1`, p);
   return NextResponse.json({ ok: true });
 }
@@ -34,11 +41,17 @@ export async function POST(req) {
   const body = String(b.body || '').trim();
   if (!body) return bad('Write something first.');
   const lead = await one('select * from leads where id = $1', [b.leadId]);
-  if (!lead) return bad('Conversation not found', 404);
+  if (!lead || !(await canAccess(user, lead.id))) return bad('Conversation not found', 404);
   const allowed = await mailboxIdsFor(user);
 
-  const last = await one('select * from messages where lead_id = $1 and direction <> $2 order by created_at desc limit 1', [lead.id, 'note']);
-  const lastIn = await one("select * from messages where lead_id = $1 and direction = 'in' order by created_at desc limit 1", [lead.id]);
+  const last = await one(
+    "select * from messages where lead_id = $1 and direction <> 'note' and ($2::boolean or mailbox_id = any($3::uuid[])) order by created_at desc limit 1",
+    [lead.id, user.role === 'admin', allowed],
+  );
+  const lastIn = await one(
+    "select * from messages where lead_id = $1 and direction = 'in' and ($2::boolean or mailbox_id = any($3::uuid[])) order by created_at desc limit 1",
+    [lead.id, user.role === 'admin', allowed],
+  );
 
   if (b.mode === 'note') {
     await query("insert into messages (lead_id, mailbox_id, sent_by, direction, subject, body_text, status, folder) values ($1,$2,$3,'note',$4,$5,'note','inbox')", [lead.id, last?.mailbox_id || null, user.id, 'Note', body]);

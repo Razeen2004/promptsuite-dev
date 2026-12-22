@@ -1,0 +1,242 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>PromptSuite Portfolio</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+@page{size:1920px 1080px;margin:0}
+:root{--f-sans:Inter,system-ui,sans-serif;--lil:#BCA5F5}
+*{box-sizing:border-box}html,body{margin:0;background:#09090B}
+body{font:300 24px/1.5 Inter,system-ui,sans-serif;color:#F2F0F5;-webkit-font-smoothing:antialiased;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+a{color:inherit;text-decoration:none}
+.sf{font-family:'Instrument Serif',Georgia,serif;font-weight:400;letter-spacing:-.012em}
+.mo{font-family:ui-monospace,'Cascadia Mono',Consolas,monospace;font-size:15px;letter-spacing:.12em;text-transform:uppercase;color:#96949F}
+.lil{color:#CDBBF8}em{color:var(--lil);font-style:italic}
+.page{position:relative;width:1920px;height:1080px;overflow:hidden;break-after:page;page-break-after:always;background:#09090B}
+.hd{position:absolute;left:96px;right:96px;top:56px;display:flex;justify-content:space-between;align-items:center;z-index:3}
+.brand{display:flex;align-items:center;gap:14px;font-size:24px;font-weight:500;letter-spacing:-.01em}
+.ft{position:absolute;left:96px;right:96px;bottom:44px;display:flex;justify-content:space-between;z-index:3}
+.lead{margin:0;font-size:29px;line-height:1.5;color:#96949F;max-width:700px;font-weight:300}
+.big{margin:20px 0 0;font-size:96px;line-height:1.02}
+.tg{display:inline-flex;font:400 15px/1 ui-monospace,Consolas,monospace;letter-spacing:.1em;text-transform:uppercase;padding:11px 18px;border-radius:99px;border:1px solid #33333f;color:#b4b2bd;background:rgba(255,255,255,.02)}
+.sub{color:#96949F;font-size:18px}
+
+/* cover / closing */
+.cv-art{position:absolute;right:-60px;top:50%;width:1060px;transform:translateY(-50%);z-index:1}
+.cv-art svg{width:100%;height:auto;overflow:visible}
+.cv-art::before{content:"";position:absolute;inset:-12%;background:radial-gradient(closest-side,rgba(188,165,245,.2),transparent);z-index:-1}
+.cv-main{position:absolute;left:96px;top:240px;z-index:2;max-width:1100px}
+.cover h1,.close h1{margin:26px 0 38px;font-size:128px;line-height:1.0}
+.cv-strip{position:absolute;left:96px;right:96px;bottom:110px;display:flex;gap:44px;flex-wrap:wrap;border-top:1px solid #24242D;padding-top:30px;font-size:34px;color:#8a8896;z-index:2}
+.cv-strip a:hover{color:#fff}
+.cta{display:inline-flex;align-items:center;gap:16px;height:66px;padding:0 34px;border-radius:99px;background:var(--lil);color:#09090B;font:500 22px/1 Inter,sans-serif}
+.cta i{font-style:normal}.cta.big{height:84px;font-size:28px;padding:0 46px;margin-bottom:64px}
+.ct{display:flex;gap:70px}.ct div{display:grid;gap:8px}.ct b{font:400 26px/1.2 Inter;color:#d6d4dc}
+
+/* content pages */
+.body{position:absolute;left:96px;right:96px;top:150px;bottom:110px;z-index:2}
+.body.two{display:grid;grid-template-columns:1fr 1.05fr;gap:110px;align-items:center}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:grid;grid-template-columns:64px 1fr;gap:10px;padding:26px 0;border-top:1px solid #24242D}
+.list li:last-child{border-bottom:1px solid #24242D}
+.list h3{margin:0 0 6px;font-size:46px;line-height:1.05}.list p{margin:0;color:#96949F;font-size:22px;max-width:640px}
+.list .mo{padding-top:14px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:70px;border-top:1px solid #24242D}
+.step{padding:34px 36px 0 0}
+.num{font-size:150px;line-height:.9;color:#4a4858}
+.step h3{margin:22px 0 12px;font-size:56px;line-height:1}.step p{margin:0;color:#96949F;font-size:24px;max-width:340px}
+.princ{position:absolute;left:0;right:0;bottom:0;border-top:1px solid #24242D;padding-top:30px;display:flex;align-items:center;gap:36px}
+.pr{display:flex;gap:12px;flex-wrap:wrap}
+.toc{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:38px}
+.tc{display:grid;gap:10px;border:1px solid #24242D;border-radius:16px;padding:12px;background:#101014}
+.tc .th{aspect-ratio:16/8.6;border-radius:10px;background-size:cover;background-position:left top;border:1px solid #1d1d25}
+.tc .tx{display:grid;gap:3px;padding:0 4px 4px}.tc b{font-size:32px;line-height:1.05;font-weight:400}.tc .sub{font-size:16px}.tc .mo{font-size:12px}
+
+/* project hero */
+.glow{position:absolute;inset:0;z-index:0}
+.hr-l{position:absolute;left:96px;top:170px;width:700px;z-index:2}
+.hr-l dl{margin:30px 0 0}.hr-l dt{margin-top:24px;color:#CDBBF8;font-size:14px}.hr-l dd{margin:8px 0 0;font-size:24px;line-height:1.42;color:#c9c7d1}
+.hr-l h2{margin:18px 0 0;line-height:.95}
+.hr-r{position:absolute;right:56px;top:150px;width:1010px;height:700px;display:grid;place-items:center;z-index:2}
+.stage{position:relative}
+.bar{position:absolute;left:96px;right:96px;bottom:104px;display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:50px;border-top:1px solid #2a2a34;padding-top:26px;z-index:3}
+.bar div{display:grid;gap:10px}.bar b{font:500 24px/1.3 Inter;color:#e6e4ec}.bar a{color:#CDBBF8;text-decoration:underline;text-underline-offset:4px}
+
+/* case study */
+.dt-l{position:absolute;left:96px;top:160px;width:640px;z-index:2}
+.dt-l h2{margin:18px 0 38px;font-size:92px;line-height:.98}
+.dt-l dl{margin:0 0 44px}.dt-l dt{margin-top:28px;color:#CDBBF8}.dt-l dd{margin:10px 0 0;font-size:26px;line-height:1.45;color:#c9c7d1}
+.dt-r{position:absolute;right:96px;top:150px;width:1010px;height:830px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1.5fr 1fr;gap:20px;z-index:2}
+.dt-r.withm{grid-template-columns:1fr 1fr 250px}
+.tile.big{grid-column:1/span 2;background-size:cover;background-position:left top}
+.dt-r:not(.withm) .tile:not(.big){background-size:260% 260%}.dt-r.withm .tile:not(.big){background-size:260% 260%}
+.tile{position:relative;border-radius:16px;border:1px solid #24242D;background-color:#101014;background-size:200% 200%;overflow:hidden}
+.tile .mo{position:absolute;left:14px;bottom:12px;padding:6px 10px;border-radius:99px;background:rgba(9,9,11,.78);font-size:12px;color:#d6d4dc}
+.mt{grid-column:3;grid-row:1/span 2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;border-radius:16px;border:1px solid #24242D;background:radial-gradient(80% 60% at 50% 40%,rgba(188,165,245,.16),transparent 70%),#101014;padding:0 26px}
+.mt .pj-phone{container-type:inline-size}
+.pj-mac{container-type:inline-size;position:relative;width:86%}
+.pj-lid{padding:1.15cqw 1.15cqw 1.35cqw;border-radius:2.4cqw 2.4cqw 0 0;background:linear-gradient(180deg,#1c1c22,#070709);border:1px solid #7d7d8b;border-bottom:0;box-shadow:inset 0 0 0 1px #000,0 -1px 0 rgba(255,255,255,.06)}
+.pj-screen{position:relative;border-radius:.9cqw;overflow:hidden;background:#000}
+.pj-mb{display:grid;grid-template-columns:1fr 13.5cqw 1fr;align-items:center;height:max(12px,3.7cqw);padding:0 1.6cqw;background:linear-gradient(#ececf0,#dcdce2);color:#16161b;font:500 max(5px,1.45cqw)/1 var(--f-sans),system-ui,sans-serif;letter-spacing:.01em;white-space:nowrap}
+.pj-mb b{font-weight:700;margin-left:1.2cqw}
+.pj-mb em{font-style:normal;justify-self:end;opacity:.8;overflow:hidden;text-overflow:ellipsis}
+.pj-nt{position:relative;align-self:start;height:86%;background:#000;border-radius:0 0 1.2cqw 1.2cqw}
+.pj-nt::after{content:"";position:absolute;left:50%;top:50%;width:.8cqw;height:.8cqw;min-width:2px;min-height:2px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 35% 35%,#2d3f66,#0b0f1a)}
+.pj-base{position:relative;height:max(5px,1.7cqw);margin:0 -3.6%;border-radius:0 0 2.6cqw 2.6cqw/0 0 1.8cqw 1.8cqw;background:linear-gradient(180deg,#e2e2e8 0%,#a9a9b4 55%,#6d6d79 100%);border-top:1px solid #15151a;box-shadow:0 40px 60px -26px #000}
+.pj-base::before{content:"";position:absolute;left:50%;top:-1px;width:15cqw;height:max(2px,.7cqw);transform:translateX(-50%);border-radius:0 0 1.2cqw 1.2cqw;background:linear-gradient(#6d6d79,#9a9aa6)}
+.pj-img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;object-position:left top}
+.pj-phone{position:absolute;right:4%;bottom:22px;width:19%;min-width:96px;padding:5px;border-radius:26px;background:linear-gradient(150deg,#3b3b46 0%,#17171d 45%,#0a0a0e 100%);border:1px solid #5a5a68;box-shadow:inset 0 0 0 1.5px #000,inset 0 0 6px rgba(255,255,255,.08),0 34px 60px -18px #000,0 0 0 1px rgba(0,0,0,.6);transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.pj-phone{container-type:inline-size}
+.pj-scr{border-radius:21px;overflow:hidden;background:#000}
+.pj-phone img{display:block;width:100%;height:auto;aspect-ratio:390/844;object-fit:cover;object-position:top;background:#0e0e12}
+.pj-sb{position:relative;display:grid;grid-template-columns:1fr 27cqw 1fr;align-items:center;height:13cqw;padding-top:.5cqw;background:#fff;color:#000}
+.pj-tm{justify-self:center;font:600 4.8cqw/1 var(--f-sans),system-ui,sans-serif;letter-spacing:-.01em}
+.pj-isl{grid-column:2;justify-self:stretch;height:6.6cqw;border-radius:99px;background:#000}
+.pj-ic{grid-column:3;justify-self:center;display:flex;align-items:center;gap:1.5cqw;fill:currentColor}
+.pj-ic svg{display:block;height:3.3cqw;width:auto}
+.pj-ic .pj-bat{height:3.5cqw}
+.pj-phone::after{content:"";position:absolute;z-index:2;bottom:9px;left:50%;transform:translateX(-50%);width:34%;height:3px;border-radius:3px;background:rgba(255,255,255,.75);mix-blend-mode:difference}
+.pj-bt{position:absolute;left:-3px;top:17%;width:3px;height:6%;border-radius:2px 0 0 2px;background:#4a4a56}
+.pj-bt::after{content:"";position:absolute;left:0;top:210%;width:3px;height:100%;border-radius:2px 0 0 2px;background:#4a4a56}
+.pj-pw{position:absolute;right:-3px;top:26%;width:3px;height:11%;border-radius:0 2px 2px 0;background:#4a4a56}
+.hero .pj-phone{right:2%;bottom:-18px;width:19.5%}
+.hero .pj-mac{width:88%;margin:0 auto 0 0}
+.pj-img{aspect-ratio:16/10}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<radialGradient id="og" cx=".38" cy=".34" r=".75"><stop offset="0" stop-color="#F6F1FF"/><stop offset=".55" stop-color="#CBB8F8"/><stop offset="1" stop-color="#9C84E6"/></radialGradient>
+<linearGradient id="trA" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#BCA5F5" stop-opacity="0"/><stop offset="1" stop-color="#CDBBF8" stop-opacity=".85"/></linearGradient>
+<linearGradient id="trB" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#BCA5F5" stop-opacity="0"/><stop offset="1" stop-color="#CDBBF8" stop-opacity=".85"/></linearGradient></defs></svg>
+<section class="page cover" id="cover">
+<header class="hd"><div class="brand"><svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true" style="overflow:visible"><circle cx="32" cy="32" r="26" fill="none" stroke="#4a4a5a" stroke-width=".8"/><path d="M15.3 12.1 A26 26 0 0 1 51.9 15.3" fill="none" stroke="url(#trA)" stroke-width="6" stroke-linecap="round"/><path d="M48.7 51.9 A26 26 0 0 1 12.1 48.7" fill="none" stroke="url(#trB)" stroke-width="6" stroke-linecap="round"/><circle cx="51.9" cy="15.3" r="6.5" fill="url(#og)"/><circle cx="12.1" cy="48.7" r="6.5" fill="url(#og)"/><circle cx="32" cy="32" r="3.2" fill="#E9E0FF"/></svg><b>PromptSuite</b></div><div class="mo">Portfolio · 2026</div></header>
+<div class="cv-art"><svg class="" viewBox="-6 -6 76 76" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="none" stroke="#4a4a5a" stroke-width=".25"/><circle cx="32" cy="32" r="18" fill="none" stroke="#2f2f3a" stroke-width=".2"/><circle cx="32" cy="32" r="34" fill="none" stroke="#24242D" stroke-width=".15"/><path d="M15.3 12.1 A26 26 0 0 1 51.9 15.3" fill="none" stroke="url(#trA)" stroke-width="2.6" stroke-linecap="round"/><path d="M48.7 51.9 A26 26 0 0 1 12.1 48.7" fill="none" stroke="url(#trB)" stroke-width="2.6" stroke-linecap="round"/><circle cx="51.9" cy="15.3" r="3" fill="url(#og)"/><circle cx="12.1" cy="48.7" r="3" fill="url(#og)"/><circle cx="32" cy="32" r="1.4" fill="#E9E0FF"/></svg></div>
+<div class="cv-main">
+<div class="mo lil">Selected work</div>
+<h1 class="sf">Websites, dashboards<br>and systems that <em>work together.</em></h1>
+<p class="lead">A look at what we have built: brand-led websites, custom CRMs and live dashboards, each shaped around how the business actually runs.</p>
+</div>
+<div class="cv-strip"><a href="#p-stitchops" class="sf">StitchOps</a><a href="#p-stitchops-crm" class="sf">StitchOps CRM</a><a href="#p-bricksseo" class="sf">Bricks SEO</a><a href="#p-elegants-crm" class="sf">The Elegants Design CRM</a><a href="#p-russ" class="sf">Russ Media</a><a href="#p-scanr" class="sf">Scanr</a><a href="#p-a4c" class="sf">Accountants4Creators</a><a href="#p-vexora" class="sf">Vexora</a></div>
+<footer class="ft"><span class="mo">promptsuite · support@promptsuite.dev</span><span class="mo">01 / 13</span></footer></section>
+<section class="page" id="services"><header class="hd"><div class="brand"><svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true" style="overflow:visible"><circle cx="32" cy="32" r="26" fill="none" stroke="#4a4a5a" stroke-width=".8"/><path d="M15.3 12.1 A26 26 0 0 1 51.9 15.3" fill="none" stroke="url(#trA)" stroke-width="6" stroke-linecap="round"/><path d="M48.7 51.9 A26 26 0 0 1 12.1 48.7" fill="none" stroke="url(#trB)" stroke-width="6" stroke-linecap="round"/><circle cx="51.9" cy="15.3" r="6.5" fill="url(#og)"/><circle cx="12.1" cy="48.7" r="6.5" fill="url(#og)"/><circle cx="32" cy="32" r="3.2" fill="#E9E0FF"/></svg><b>PromptSuite</b></div><div class="mo">What we do</div></header>
+<footer class="ft"><span class="mo">promptsuite · support@promptsuite.dev</span><span class="mo">02 / 13</span></footer>
+<div class="body two">
+<div><div class="mo lil">Services</div><h2 class="sf big">Everything your business needs. <em>Connected by design.</em></h2>
+<p class="lead" style="max-width:640px;margin-top:36px">One team for the website, the marketing, the AI and the CRM, so they share the same data and the same goal instead of working as separate vendors.</p></div>
+<ol class="list"><li><span class="mo">01</span><div><h3 class="sf">Website Development</h3><p>High-performing websites built around your brand, customers and business goals.</p></div></li><li><span class="mo">02</span><div><h3 class="sf">AI Agents &amp; Automation</h3><p>Intelligent agents that handle inquiries, qualify leads and automate repetitive workflows.</p></div></li><li><span class="mo">03</span><div><h3 class="sf">Social Media Marketing</h3><p>Content and campaigns designed to reach the right people and create meaningful demand.</p></div></li><li><span class="mo">04</span><div><h3 class="sf">End-to-End Lead Optimization</h3><p>From the first impression to the final conversion, improve every stage of the customer journey.</p></div></li><li><span class="mo">05</span><div><h3 class="sf">Custom CRM Systems</h3><p>Centralize customers, conversations, opportunities and operations in software built around your business.</p></div></li></ol>
+</div></section>
+<section class="page" id="process"><header class="hd"><div class="brand"><svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true" style="overflow:visible"><circle cx="32" cy="32" r="26" fill="none" stroke="#4a4a5a" stroke-width=".8"/><path d="M15.3 12.1 A26 26 0 0 1 51.9 15.3" fill="none" stroke="url(#trA)" stroke-width="6" stroke-linecap="round"/><path d="M48.7 51.9 A26 26 0 0 1 12.1 48.7" fill="none" stroke="url(#trB)" stroke-width="6" stroke-linecap="round"/><circle cx="51.9" cy="15.3" r="6.5" fill="url(#og)"/><circle cx="12.1" cy="48.7" r="6.5" fill="url(#og)"/><circle cx="32" cy="32" r="3.2" fill="#E9E0FF"/></svg><b>PromptSuite</b></div><div class="mo">How we work</div></header>
+<footer class="ft"><span class="mo">promptsuite · support@promptsuite.dev</span><span class="mo">03 / 13</span></footer>
+<div class="body">
+<div class="mo lil">Process</div><h2 class="sf big" style="max-width:1100px">From idea to <em>impact.</em></h2>
+<div class="steps"><div class="step"><div class="sf num">01</div><h3 class="sf">Discover</h3><p>We understand your business, challenges and opportunities.</p></div><div class="step"><div class="sf num">02</div><h3 class="sf">Strategize</h3><p>We map the right technology, marketing and growth systems.</p></div><div class="step"><div class="sf num">03</div><h3 class="sf">Build</h3><p>We design, develop and connect your digital infrastructure.</p></div><div class="step"><div class="sf num">04</div><h3 class="sf">Optimize</h3><p>We measure performance, refine workflows and improve the customer journey.</p></div></div>
+<div class="princ"><div class="mo">What we hold to</div><div class="pr"><span class="tg">Strategy before execution</span><span class="tg">Custom-built solutions</span><span class="tg">Technology and marketing working together</span><span class="tg">Scalable business infrastructure</span><span class="tg">Long-term support and optimization</span></div></div>
+</div></section>
+<section class="page" id="contents"><header class="hd"><div class="brand"><svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true" style="overflow:visible"><circle cx="32" cy="32" r="26" fill="none" stroke="#4a4a5a" stroke-width=".8"/><path d="M15.3 12.1 A26 26 0 0 1 51.9 15.3" fill="none" stroke="url(#trA)" stroke-width="6" stroke-linecap="round"/><path d="M48.7 51.9 A26 26 0 0 1 12.1 48.7" fill="none" stroke="url(#trB)" stroke-width="6" stroke-linecap="round"/><circle cx="51.9" cy="15.3" r="6.5" fill="url(#og)"/><circle cx="12.1" cy="48.7" r="6.5" fill="url(#og)"/><circle cx="32" cy="32" r="3.2" fill="#E9E0FF"/></svg><b>PromptSuite</b></div><div class="mo">Selected work</div></header>
+<footer class="ft"><span class="mo">promptsuite · support@promptsuite.dev</span><span class="mo">04 / 13</span></footer>
+<div class="body"><div style="display:flex;justify-content:space-between;align-items:flex-end;gap:40px"><div><div class="mo lil">Contents</div><h2 class="sf big">8 projects, <em>one standard.</em></h2></div>
+<p class="lead" style="max-width:520px;margin:0">5 live websites and 3 private apps. Click a project to jump to it.</p></div>
+<div class="toc"><a href="#p-stitchops" class="tc"><div class="th" style="background-image:url(img/stitchops-desktop.jpg)"></div><div class="tx"><span class="mo">01 · Website</span><b class="sf">StitchOps</b><span class="sub">Live · stitchops</span></div></a><a href="#p-stitchops-crm" class="tc"><div class="th" style="background-image:url(img/stitchops-crm-new.jpg)"></div><div class="tx"><span class="mo">02 · Custom CRM</span><b class="sf">StitchOps CRM</b><span class="sub">Private · login required</span></div></a><a href="#p-bricksseo" class="tc"><div class="th" style="background-image:url(img/bricksseo-desktop.jpg)"></div><div class="tx"><span class="mo">03 · Website</span><b class="sf">Bricks SEO</b><span class="sub">Live · bricksseo.com</span></div></a><a href="#p-elegants-crm" class="tc"><div class="th" style="background-image:url(img/elegants-crm.jpg)"></div><div class="tx"><span class="mo">04 · Custom CRM</span><b class="sf">The Elegants Design CRM</b><span class="sub">Private · login required</span></div></a><a href="#p-russ" class="tc"><div class="th" style="background-image:url(img/russ-desktop.jpg)"></div><div class="tx"><span class="mo">05 · Website</span><b class="sf">Russ Media</b><span class="sub">Live · russmedia</span></div></a><a href="#p-scanr" class="tc"><div class="th" style="background-image:url(img/scanr-desktop.jpg)"></div><div class="tx"><span class="mo">06 · Trading dashboard</span><b class="sf">Scanr</b><span class="sub">Private · login required</span></div></a><a href="#p-a4c" class="tc"><div class="th" style="background-image:url(img/a4c-desktop.jpg)"></div><div class="tx"><span class="mo">07 · Website</span><b class="sf">Accountants4Creators</b><span class="sub">Live · accountants4creators.com</span></div></a><a href="#p-vexora" class="tc"><div class="th" style="background-image:url(img/vexora-desktop.jpg)"></div><div class="tx"><span class="mo">08 · Website</span><b class="sf">Vexora</b><span class="sub">Live · vexoradesign.co</span></div></a></div>
+</div></section>
+<section class="page hero" id="p-stitchops"><header class="hd"><div class="brand"><svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true" style="overflow:visible"><circle cx="32" cy="32" r="26" fill="none" stroke="#4a4a5a" stroke-width=".8"/><path d="M15.3 12.1 A26 26 0 0 1 51.9 15.3" fill="none" stroke="url(#trA)" stroke-width="6" stroke-linecap="round"/><path d="M48.7 51.9 A26 26 0 0 1 12.1 48.7" fill="none" stroke="url(#trB)" stroke-width="6" stroke-linecap="round"/><circle cx="51.9" cy="15.3" r="6.5" fill="url(#og)"/><circle cx="12.1" cy="48.7" r="6.5" fill="url(#og)"/><circle cx="32" cy="32" r="3.2" fill="#E9E0FF"/></svg><b>PromptSuite</b></div><div class="mo">Project 01 / 08</div></header>
+<footer class="ft"><span class="mo">promptsuite · support@promptsuite.dev</span><span class="mo">05 / 13</span></footer>
+<div class="glow" style="background:radial-gradient(55% 70% at 76% 42%,rgba(188,165,245,.18),transparent 70%)"></div>
+<div class="hr-l"><div class="mo lil">Project 01 · Website</div>
+<h2 class="sf" style="font-size:120px">StitchOps</h2>
+<dl><dt class="mo">The challenge</dt><dd>Turn a specialist embroidery, patch and vector-art business into a clear, quote-led website.</dd><dt class="mo">What we built</dt><dd>A brand-led site with three service pages, a four-step process, delivered file formats and a free-quote flow.</dd><dt class="mo">The result</dt><dd>Visitors see what is offered, what they receive and exactly where to ask for a quote.</dd></dl></div>
+<div class="hr-r"><div class="stage" style="width:1010px"><div class="pj-mac"><div class="pj-lid"><div class="pj-screen">
+<div class="pj-mb"><span><b>Safari</b></span><span class="pj-nt"></span><em>stitchops</em></div>
+<img class="pj-img" src="img/stitchops-desktop.jpg" alt=""></div></div><div class="pj-base"></div></div>
+<div class="pj-phone"><i class="pj-bt"></i><i class="pj-pw"></i><div class="pj-scr"><div class="pj-sb"><span class="pj-tm">9:41</span><span class="pj-isl"></span><span class="pj-ic"><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx=".8"/><rect x="5" y="5.5" width="3" height="6.5" rx=".8"/><rect x="10" y="3" width="3" height="9" rx=".8"/><rect x="15" y="0" width="3" height="12" rx=".8"/></svg><svg viewBox="0 0 17 12"><path d="M8.5 2.4c2.3 0 4.4.9 6 2.4l1.1-1.2C13.7 1.8 11.2.7 8.5.7S3.3 1.8 1.4 3.6l1.1 1.2c1.6-1.5 3.7-2.4 6-2.4zm0 3.4c1.4 0 2.6.5 3.6 1.4l1.1-1.2A7.4 7.4 0 0 0 8.5 4.1c-1.9 0-3.7.7-4.7 1.9l1.1 1.2c1-.9 2.2-1.4 3.6-1.4zm0 3.3c.6 0 1.2.2 1.6.6L8.5 11.4 6.9 9.7c.4-.4 1-.6 1.6-.6z"/></svg><svg class="pj-bat" viewBox="0 0 27 12"><rect x=".5" y=".5" width="22" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="19" height="8" rx="2"/><path d="M24 4v4c.8-.3 1.5-1.1 1.5-2S24.800 4.300 24 4z" opacity=".5"/></svg></span></div><img src="img/stitchops-mobile-v2.jpg" alt=""></div></div></div></div>
+<div class="bar"><div><span class="mo">Delivered</span><b>Brand-led website  ·  Three service pages  ·  Free-quote flow</b></div><div><span class="mo">Category</span><b>Website · Service business</b></div><div><span class="mo">Status</span><b>Live · <a href="https://lab-stitchops-website.4l9ha4.easypanel.host/">stitchops</a></b></div></div>
+</section>
+<section class="page hero" id="p-stitchops-crm"><header class="hd"><div class="brand"><svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true" style="overflow:visible"><circle cx="32" cy="32" r="26" fill="none" stroke="#4a4a5a" stroke-width=".8"/><path d="M15.3 12.1 A26 26 0 0 1 51.9 15.3" fill="none" stroke="url(#trA)" stroke-width="6" stroke-linecap="round"/><path d="M48.7 51.9 A26 26 0 0 1 12.1 48.7" fill="none" stroke="url(#trB)" stroke-width="6" stroke-linecap="round"/><circle cx="51.9" cy="15.3" r="6.5" fill="url(#og)"/><circle cx="12.1" cy="48.7" r="6.5" fill="url(#og)"/><circle cx="32" cy="32" r="3.2" fill="#E9E0FF"/></svg><b>PromptSuite</b></div><div class="mo">Project 02 / 08</div></header>
+<footer class="ft"><span class="mo">promptsuite · support@promptsuite.dev</span><span class="mo">06 / 13</span></footer>
+<div class="glow" style="background:radial-gradient(55% 70% at 70% 56%,rgba(188,165,245,.18),transparent 70%)"></div>
+<div class="hr-l"><div class="mo lil">Project 02 · Custom CRM</div>
+<h2 class="sf" style="font-size:100px">StitchOps CRM</h2>
+<dl><dt class="mo">The challenge</dt><dd>Give the StitchOps team one place to run the website: content, quote requests and subscribers.</dd><dt class="mo">What we built</dt><dd>A private admin dashboard with blog posts, categories, a media library, a quote-request inbox, subscribers, site pages and user roles.</dd><dt class="mo">The result</dt><dd>New enquiries and published content are visible at a glance, with quick actions to write a post, upload media or edit a page.</dd></dl></div>
+<div class="hr-r"><div class="stage" style="width:1010px"><div class="pj-mac"><div class="pj-lid"><div class="pj-screen">
+<div class="pj-mb"><span><b>Safari</b></span><span class="pj-nt"></span><em>admin · private</em></div>
+<img class="pj-img" src="img/stitchops-crm-new.jpg" alt=""></div></div><div class="pj-base"></div></div>
+</div></div>
+<div class="bar"><div><span class="mo">Delivered</span><b>Admin dashboard  ·  Quote-request inbox  ·  Media library &amp; roles</b></div><div><span class="mo">Category</span><b>Custom CRM · Content &amp; operations</b></div><div><span class="mo">Status</span><b>Private admin · login required</b></div></div>
+</section>
+<section class="page hero" id="p-bricksseo"><header class="hd"><div class="brand"><svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true" style="overflow:visible"><circle cx="32" cy="32" r="26" fill="none" stroke="#4a4a5a" stroke-width=".8"/><path d="M15.3 12.1 A26 26 0 0 1 51.9 15.3" fill="none" stroke="url(#trA)" stroke-width="6" stroke-linecap="round"/><path d="M48.7 51.9 A26 26 0 0 1 12.1 48.7" fill="none" stroke="url(#trB)" stroke-width="6" stroke-linecap="round"/><circle cx="51.9" cy="15.3" r="6.5" fill="url(#og)"/><circle cx="12.1" cy="48.7" r="6.5" fill="url(#og)"/><circle cx="32" cy="32" r="3.2" fill="#E9E0FF"/></svg><b>PromptSuite</b></div><div class="mo">Project 03 / 08</div></header>
+<footer class="ft"><span class="mo">promptsuite · support@promptsuite.dev</span><span class="mo">07 / 13</span></footer>
+<div class="glow" style="background:radial-gradient(55% 70% at 76% 42%,rgba(188,165,245,.18),transparent 70%)"></div>
+<div class="hr-l"><div class="mo lil">Project 03 · Website</div>
+<h2 class="sf" style="font-size:100px">Bricks SEO</h2>
+<dl><dt class="mo">The challenge</dt><dd>Explain a technical WordPress plugin to Bricks Builder users, and sell it.</dd><dt class="mo">What we built</dt><dd>A product site with a live panel demo, feature walkthrough, pricing, docs, blog and changelog.</dd><dt class="mo">The result</dt><dd>The in-builder SEO panel and the Yoast / Rank Math comparison sit above the fold, next to one clear offer.</dd></dl></div>
+<div class="hr-r"><div class="stage" style="width:1010px"><div class="pj-mac"><div class="pj-lid"><div class="pj-screen">
+<div class="pj-mb"><span><b>Safari</b></span><span class="pj-nt"></span><em>bricksseo.com</em></div>
+<img class="pj-img" src="img/bricksseo-desktop.jpg" alt=""></div></div><div class="pj-base"></div></div>
+<div class="pj-phone"><i class="pj-bt"></i><i class="pj-pw"></i><div class="pj-scr"><div class="pj-sb"><span class="pj-tm">9:41</span><span class="pj-isl"></span><span class="pj-ic"><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx=".8"/><rect x="5" y="5.5" width="3" height="6.5" rx=".8"/><rect x="10" y="3" width="3" height="9" rx=".8"/><rect x="15" y="0" width="3" height="12" rx=".8"/></svg><svg viewBox="0 0 17 12"><path d="M8.5 2.4c2.3 0 4.4.9 6 2.4l1.1-1.2C13.7 1.8 11.2.7 8.5.7S3.3 1.8 1.4 3.6l1.1 1.2c1.6-1.5 3.7-2.4 6-2.4zm0 3.4c1.4 0 2.6.5 3.6 1.4l1.1-1.2A7.4 7.4 0 0 0 8.5 4.1c-1.9 0-3.7.7-4.7 1.9l1.1 1.2c1-.9 2.2-1.4 3.6-1.4zm0 3.3c.6 0 1.2.2 1.6.6L8.5 11.4 6.9 9.7c.4-.4 1-.6 1.6-.6z"/></svg><svg class="pj-bat" viewBox="0 0 27 12"><rect x=".5" y=".5" width="22" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="19" height="8" rx="2"/><path d="M24 4v4c.8-.3 1.5-1.1 1.5-2S24.800 4.300 24 4z" opacity=".5"/></svg></span></div><img src="img/bricksseo-mobile-v2.jpg" alt=""></div></div></div></div>
+<div class="bar"><div><span class="mo">Delivered</span><b>Product website  ·  Live panel demo  ·  Pricing, docs &amp; blog</b></div><div><span class="mo">Category</span><b>Website · WordPress plugin</b></div><div><span class="mo">Status</span><b>Live · <a href="https://bricksseo.com/">bricksseo.com</a></b></div></div>
+</section>
+<section class="page hero" id="p-elegants-crm"><header class="hd"><div class="brand"><svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true" style="overflow:visible"><circle cx="32" cy="32" r="26" fill="none" stroke="#4a4a5a" stroke-width=".8"/><path d="M15.3 12.1 A26 26 0 0 1 51.9 15.3" fill="none" stroke="url(#trA)" stroke-width="6" stroke-linecap="round"/><path d="M48.7 51.9 A26 26 0 0 1 12.1 48.7" fill="none" stroke="url(#trB)" stroke-width="6" stroke-linecap="round"/><circle cx="51.9" cy="15.3" r="6.5" fill="url(#og)"/><circle cx="12.1" cy="48.7" r="6.5" fill="url(#og)"/><circle cx="32" cy="32" r="3.2" fill="#E9E0FF"/></svg><b>PromptSuite</b></div><div class="mo">Project 04 / 08</div></header>
+<footer class="ft"><span class="mo">promptsuite · support@promptsuite.dev</span><span class="mo">08 / 13</span></footer>
+<div class="glow" style="background:radial-gradient(55% 70% at 76% 42%,rgba(188,165,245,.18),transparent 70%)"></div>
+<div class="hr-l"><div class="mo lil">Project 04 · Custom CRM</div>
+<h2 class="sf" style="font-size:80px">The Elegants Design CRM</h2>
+<dl><dt class="mo">The challenge</dt><dd>Replace scattered spreadsheets and chats with one system for orders, customers and invoicing across several currencies.</dd><dt class="mo">What we built</dt><dd>A private admin app with a live dashboard, an orders list with statuses, invoices, customers, employees, reports and settings.</dd><dt class="mo">The result</dt><dd>Active customers, today’s orders, jobs ready to invoice and income sit at the top, with rush and on-hold orders easy to spot.</dd></dl></div>
+<div class="hr-r"><div class="stage" style="width:1010px"><div class="pj-mac"><div class="pj-lid"><div class="pj-screen">
+<div class="pj-mb"><span><b>Safari</b></span><span class="pj-nt"></span><em>elegants · private</em></div>
+<img class="pj-img" src="img/elegants-crm.jpg" alt=""></div></div><div class="pj-base"></div></div>
+</div></div>
+<div class="bar"><div><span class="mo">Delivered</span><b>Orders &amp; invoicing  ·  Customers &amp; employees  ·  Reports dashboard</b></div><div><span class="mo">Category</span><b>Custom CRM · Operations</b></div><div><span class="mo">Status</span><b>Private admin · login required</b></div></div>
+</section>
+<section class="page hero" id="p-russ"><header class="hd"><div class="brand"><svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true" style="overflow:visible"><circle cx="32" cy="32" r="26" fill="none" stroke="#4a4a5a" stroke-width=".8"/><path d="M15.3 12.1 A26 26 0 0 1 51.9 15.3" fill="none" stroke="url(#trA)" stroke-width="6" stroke-linecap="round"/><path d="M48.7 51.9 A26 26 0 0 1 12.1 48.7" fill="none" stroke="url(#trB)" stroke-width="6" stroke-linecap="round"/><circle cx="51.9" cy="15.3" r="6.5" fill="url(#og)"/><circle cx="12.1" cy="48.7" r="6.5" fill="url(#og)"/><circle cx="32" cy="32" r="3.2" fill="#E9E0FF"/></svg><b>PromptSuite</b></div><div class="mo">Project 05 / 08</div></header>
+<footer class="ft"><span class="mo">promptsuite · support@promptsuite.dev</span><span class="mo">09 / 13</span></footer>
+<div class="glow" style="background:radial-gradient(55% 70% at 70% 56%,rgba(188,165,245,.18),transparent 70%)"></div>
+<div class="hr-l"><div class="mo lil">Project 05 · Website</div>
+<h2 class="sf" style="font-size:100px">Russ Media</h2>
+<dl><dt class="mo">The challenge</dt><dd>Show a design, development and marketing agency as one connected team, not a list of separate vendors.</dd><dt class="mo">What we built</dt><dd>A single-page agency site with an immersive hero, six services, a project showcase, a six-step process, testimonials and call booking.</dd><dt class="mo">The result</dt><dd>A bold “Impossible to Ignore” hero, proof numbers up front and a booking calendar right on the page.</dd></dl></div>
+<div class="hr-r"><div class="stage" style="width:1010px"><div class="pj-mac"><div class="pj-lid"><div class="pj-screen">
+<div class="pj-mb"><span><b>Safari</b></span><span class="pj-nt"></span><em>russmedia</em></div>
+<img class="pj-img" src="img/russ-desktop.jpg" alt=""></div></div><div class="pj-base"></div></div>
+<div class="pj-phone"><i class="pj-bt"></i><i class="pj-pw"></i><div class="pj-scr"><div class="pj-sb"><span class="pj-tm">9:41</span><span class="pj-isl"></span><span class="pj-ic"><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx=".8"/><rect x="5" y="5.5" width="3" height="6.5" rx=".8"/><rect x="10" y="3" width="3" height="9" rx=".8"/><rect x="15" y="0" width="3" height="12" rx=".8"/></svg><svg viewBox="0 0 17 12"><path d="M8.5 2.4c2.3 0 4.4.9 6 2.4l1.1-1.2C13.7 1.8 11.2.7 8.5.7S3.3 1.8 1.4 3.6l1.1 1.2c1.6-1.5 3.7-2.4 6-2.4zm0 3.4c1.4 0 2.6.5 3.6 1.4l1.1-1.2A7.4 7.4 0 0 0 8.5 4.1c-1.9 0-3.7.7-4.7 1.9l1.1 1.2c1-.9 2.2-1.4 3.6-1.4zm0 3.3c.6 0 1.2.2 1.6.6L8.5 11.4 6.9 9.7c.4-.4 1-.6 1.6-.6z"/></svg><svg class="pj-bat" viewBox="0 0 27 12"><rect x=".5" y=".5" width="22" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="19" height="8" rx="2"/><path d="M24 4v4c.8-.3 1.5-1.1 1.5-2S24.800 4.300 24 4z" opacity=".5"/></svg></span></div><img src="img/russ-mobile-v2.jpg" alt=""></div></div></div></div>
+<div class="bar"><div><span class="mo">Delivered</span><b>Agency website  ·  Project showcase  ·  Call booking</b></div><div><span class="mo">Category</span><b>Website · Agency</b></div><div><span class="mo">Status</span><b>Live · <a href="https://agency-russ-media.4l9ha4.easypanel.host/">russmedia</a></b></div></div>
+</section>
+<section class="page hero" id="p-scanr"><header class="hd"><div class="brand"><svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true" style="overflow:visible"><circle cx="32" cy="32" r="26" fill="none" stroke="#4a4a5a" stroke-width=".8"/><path d="M15.3 12.1 A26 26 0 0 1 51.9 15.3" fill="none" stroke="url(#trA)" stroke-width="6" stroke-linecap="round"/><path d="M48.7 51.9 A26 26 0 0 1 12.1 48.7" fill="none" stroke="url(#trB)" stroke-width="6" stroke-linecap="round"/><circle cx="51.9" cy="15.3" r="6.5" fill="url(#og)"/><circle cx="12.1" cy="48.7" r="6.5" fill="url(#og)"/><circle cx="32" cy="32" r="3.2" fill="#E9E0FF"/></svg><b>PromptSuite</b></div><div class="mo">Project 06 / 08</div></header>
+<footer class="ft"><span class="mo">promptsuite · support@promptsuite.dev</span><span class="mo">10 / 13</span></footer>
+<div class="glow" style="background:radial-gradient(55% 70% at 70% 56%,rgba(188,165,245,.18),transparent 70%)"></div>
+<div class="hr-l"><div class="mo lil">Project 06 · Trading dashboard</div>
+<h2 class="sf" style="font-size:120px">Scanr</h2>
+<dl><dt class="mo">The challenge</dt><dd>Give a bot trader one calm screen for equity, open and closed profit and loss, and win rate, tied to a personal goal.</dd><dt class="mo">What we built</dt><dd>A live trading dashboard with scanner, strategies, backtest and terminal pages, market search and an interactive 3D car that shows progress toward the goal.</dd><dt class="mo">The result</dt><dd>The numbers that matter sit around the car, so progress toward the goal is the first thing you see.</dd></dl></div>
+<div class="hr-r"><div class="stage" style="width:1010px"><div class="pj-mac"><div class="pj-lid"><div class="pj-screen">
+<div class="pj-mb"><span><b>Safari</b></span><span class="pj-nt"></span><em>scanr · private</em></div>
+<img class="pj-img" src="img/scanr-desktop.jpg" alt=""></div></div><div class="pj-base"></div></div>
+</div></div>
+<div class="bar"><div><span class="mo">Delivered</span><b>Trading dashboard  ·  Interactive 3D progress car  ·  Scanner &amp; backtest</b></div><div><span class="mo">Category</span><b>Dashboard · Fintech</b></div><div><span class="mo">Status</span><b>Private app · link not public</b></div></div>
+</section>
+<section class="page hero" id="p-a4c"><header class="hd"><div class="brand"><svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true" style="overflow:visible"><circle cx="32" cy="32" r="26" fill="none" stroke="#4a4a5a" stroke-width=".8"/><path d="M15.3 12.1 A26 26 0 0 1 51.9 15.3" fill="none" stroke="url(#trA)" stroke-width="6" stroke-linecap="round"/><path d="M48.7 51.9 A26 26 0 0 1 12.1 48.7" fill="none" stroke="url(#trB)" stroke-width="6" stroke-linecap="round"/><circle cx="51.9" cy="15.3" r="6.5" fill="url(#og)"/><circle cx="12.1" cy="48.7" r="6.5" fill="url(#og)"/><circle cx="32" cy="32" r="3.2" fill="#E9E0FF"/></svg><b>PromptSuite</b></div><div class="mo">Project 07 / 08</div></header>
+<footer class="ft"><span class="mo">promptsuite · support@promptsuite.dev</span><span class="mo">11 / 13</span></footer>
+<div class="glow" style="background:radial-gradient(55% 70% at 76% 42%,rgba(188,165,245,.18),transparent 70%)"></div>
+<div class="hr-l"><div class="mo lil">Project 07 · Website</div>
+<h2 class="sf" style="font-size:80px">Accountants4Creators</h2>
+<dl><dt class="mo">The challenge</dt><dd>Make tax and accounting for UK content creators feel approachable and specific.</dd><dt class="mo">What we built</dt><dd>An accounting-firm site with services, a blog, quote requests and a free-call booking prompt.</dd><dt class="mo">The result</dt><dd>A creator-income example in the hero shows the service at a glance, with fixed fees and year-round support.</dd></dl></div>
+<div class="hr-r"><div class="stage" style="width:1010px"><div class="pj-mac"><div class="pj-lid"><div class="pj-screen">
+<div class="pj-mb"><span><b>Safari</b></span><span class="pj-nt"></span><em>accountants4creators.com</em></div>
+<img class="pj-img" src="img/a4c-desktop.jpg" alt=""></div></div><div class="pj-base"></div></div>
+<div class="pj-phone"><i class="pj-bt"></i><i class="pj-pw"></i><div class="pj-scr"><div class="pj-sb"><span class="pj-tm">9:41</span><span class="pj-isl"></span><span class="pj-ic"><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx=".8"/><rect x="5" y="5.5" width="3" height="6.5" rx=".8"/><rect x="10" y="3" width="3" height="9" rx=".8"/><rect x="15" y="0" width="3" height="12" rx=".8"/></svg><svg viewBox="0 0 17 12"><path d="M8.5 2.4c2.3 0 4.4.9 6 2.4l1.1-1.2C13.7 1.8 11.2.7 8.5.7S3.3 1.8 1.4 3.6l1.1 1.2c1.6-1.5 3.7-2.4 6-2.4zm0 3.4c1.4 0 2.6.5 3.6 1.4l1.1-1.2A7.4 7.4 0 0 0 8.5 4.1c-1.9 0-3.7.7-4.7 1.9l1.1 1.2c1-.9 2.2-1.4 3.6-1.4zm0 3.3c.6 0 1.2.2 1.6.6L8.5 11.4 6.9 9.7c.4-.4 1-.6 1.6-.6z"/></svg><svg class="pj-bat" viewBox="0 0 27 12"><rect x=".5" y=".5" width="22" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="19" height="8" rx="2"/><path d="M24 4v4c.8-.3 1.5-1.1 1.5-2S24.800 4.300 24 4z" opacity=".5"/></svg></span></div><img src="img/a4c-mobile-v2.jpg" alt=""></div></div></div></div>
+<div class="bar"><div><span class="mo">Delivered</span><b>Accounting-firm website  ·  Quote requests  ·  Blog &amp; call booking</b></div><div><span class="mo">Category</span><b>Website · Professional services</b></div><div><span class="mo">Status</span><b>Live · <a href="https://accountants4creators.com/">accountants4creators.com</a></b></div></div>
+</section>
+<section class="page hero" id="p-vexora"><header class="hd"><div class="brand"><svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true" style="overflow:visible"><circle cx="32" cy="32" r="26" fill="none" stroke="#4a4a5a" stroke-width=".8"/><path d="M15.3 12.1 A26 26 0 0 1 51.9 15.3" fill="none" stroke="url(#trA)" stroke-width="6" stroke-linecap="round"/><path d="M48.7 51.9 A26 26 0 0 1 12.1 48.7" fill="none" stroke="url(#trB)" stroke-width="6" stroke-linecap="round"/><circle cx="51.9" cy="15.3" r="6.5" fill="url(#og)"/><circle cx="12.1" cy="48.7" r="6.5" fill="url(#og)"/><circle cx="32" cy="32" r="3.2" fill="#E9E0FF"/></svg><b>PromptSuite</b></div><div class="mo">Project 08 / 08</div></header>
+<footer class="ft"><span class="mo">promptsuite · support@promptsuite.dev</span><span class="mo">12 / 13</span></footer>
+<div class="glow" style="background:radial-gradient(55% 70% at 70% 56%,rgba(188,165,245,.18),transparent 70%)"></div>
+<div class="hr-l"><div class="mo lil">Project 08 · Website</div>
+<h2 class="sf" style="font-size:120px">Vexora</h2>
+<dl><dt class="mo">The challenge</dt><dd>Present a 3D, 2D and graphic design studio so its motion work speaks for itself.</dd><dt class="mo">What we built</dt><dd>A studio site with services, a selected-work reel of product animations, process and project enquiry.</dd><dt class="mo">The result</dt><dd>A bold hero, a focused portfolio and one clear “Start a project” path.</dd></dl></div>
+<div class="hr-r"><div class="stage" style="width:1010px"><div class="pj-mac"><div class="pj-lid"><div class="pj-screen">
+<div class="pj-mb"><span><b>Safari</b></span><span class="pj-nt"></span><em>vexoradesign.co</em></div>
+<img class="pj-img" src="img/vexora-desktop.jpg" alt=""></div></div><div class="pj-base"></div></div>
+<div class="pj-phone"><i class="pj-bt"></i><i class="pj-pw"></i><div class="pj-scr"><div class="pj-sb"><span class="pj-tm">9:41</span><span class="pj-isl"></span><span class="pj-ic"><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx=".8"/><rect x="5" y="5.5" width="3" height="6.5" rx=".8"/><rect x="10" y="3" width="3" height="9" rx=".8"/><rect x="15" y="0" width="3" height="12" rx=".8"/></svg><svg viewBox="0 0 17 12"><path d="M8.5 2.4c2.3 0 4.4.9 6 2.4l1.1-1.2C13.7 1.8 11.2.7 8.5.7S3.3 1.8 1.4 3.6l1.1 1.2c1.6-1.5 3.7-2.4 6-2.4zm0 3.4c1.4 0 2.6.5 3.6 1.4l1.1-1.2A7.4 7.4 0 0 0 8.5 4.1c-1.9 0-3.7.7-4.7 1.9l1.1 1.2c1-.9 2.2-1.4 3.6-1.4zm0 3.3c.6 0 1.2.2 1.6.6L8.5 11.4 6.9 9.7c.4-.4 1-.6 1.6-.6z"/></svg><svg class="pj-bat" viewBox="0 0 27 12"><rect x=".5" y=".5" width="22" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="19" height="8" rx="2"/><path d="M24 4v4c.8-.3 1.5-1.1 1.5-2S24.800 4.300 24 4z" opacity=".5"/></svg></span></div><img src="img/vexora-mobile-v2.jpg" alt=""></div></div></div></div>
+<div class="bar"><div><span class="mo">Delivered</span><b>Studio website  ·  Motion-reel showcase  ·  Project enquiry flow</b></div><div><span class="mo">Category</span><b>Website · Design studio</b></div><div><span class="mo">Status</span><b>Live · <a href="https://vexoradesign.co/">vexoradesign.co</a></b></div></div>
+</section>
+<section class="page close" id="contact">
+<header class="hd"><div class="brand"><svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true" style="overflow:visible"><circle cx="32" cy="32" r="26" fill="none" stroke="#4a4a5a" stroke-width=".8"/><path d="M15.3 12.1 A26 26 0 0 1 51.9 15.3" fill="none" stroke="url(#trA)" stroke-width="6" stroke-linecap="round"/><path d="M48.7 51.9 A26 26 0 0 1 12.1 48.7" fill="none" stroke="url(#trB)" stroke-width="6" stroke-linecap="round"/><circle cx="51.9" cy="15.3" r="6.5" fill="url(#og)"/><circle cx="12.1" cy="48.7" r="6.5" fill="url(#og)"/><circle cx="32" cy="32" r="3.2" fill="#E9E0FF"/></svg><b>PromptSuite</b></div><div class="mo">Let’s talk</div></header>
+<div class="cv-art" style="opacity:.8"><svg class="" viewBox="-6 -6 76 76" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="none" stroke="#4a4a5a" stroke-width=".25"/><circle cx="32" cy="32" r="18" fill="none" stroke="#2f2f3a" stroke-width=".2"/><circle cx="32" cy="32" r="34" fill="none" stroke="#24242D" stroke-width=".15"/><path d="M15.3 12.1 A26 26 0 0 1 51.9 15.3" fill="none" stroke="url(#trA)" stroke-width="2.6" stroke-linecap="round"/><path d="M48.7 51.9 A26 26 0 0 1 12.1 48.7" fill="none" stroke="url(#trB)" stroke-width="2.6" stroke-linecap="round"/><circle cx="51.9" cy="15.3" r="3" fill="url(#og)"/><circle cx="12.1" cy="48.7" r="3" fill="url(#og)"/><circle cx="32" cy="32" r="1.4" fill="#E9E0FF"/></svg></div>
+<div class="cv-main"><div class="mo lil">Next step</div>
+<h1 class="sf">Have a project in mind?<br><em>Let’s build it.</em></h1>
+<p class="lead">Tell us where your business is today and where you want it to go. We’ll come back with a clear plan for the website, marketing, AI and CRM.</p>
+<a class="cta big" href="mailto:support@promptsuite.dev?subject=Free%20strategy%20call">Get a free strategy call <i>→</i></a>
+<div class="ct"><div><span class="mo">Email</span><b>support@promptsuite.dev</b></div><div><span class="mo">Website</span><b>promptsuite.dev</b></div><div><span class="mo">Services</span><b>Websites · AI agents · Marketing · CRM</b></div></div></div>
+<footer class="ft"><span class="mo">promptsuite · support@promptsuite.dev</span><span class="mo">13 / 13</span></footer></section>
+</body></html>

@@ -1,24 +1,24 @@
+# Production stack (Easypanel "Compose" service). No published ports or fixed container names: Easypanel routes your
+# domain to the "web" service on port 3000. On your own computer add docker-compose.local.yml (see README).
 services:
   web:
     build: .
-    image: promptsuite-web
-    container_name: promptsuite-web
     restart: unless-stopped
     depends_on:
       db:
         condition: service_healthy
-    ports:
-      - "${PORT:-3000}:3000"
+    expose:
+      - "3000"
     environment:
       DATABASE_URL: postgres://promptsuite:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@db:5432/promptsuite
       ADMIN_EMAIL: ${ADMIN_EMAIL:-}
       ADMIN_NAME: ${ADMIN_NAME:-Admin}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
       APP_URL: ${APP_URL:-}
-      RESEND_API_KEY: ${RESEND_API_KEY:-}
-      SYSTEM_FROM: ${SYSTEM_FROM:-}
       APP_SECRET: ${APP_SECRET:?set APP_SECRET}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
       RESEND_WEBHOOK_SECRET: ${RESEND_WEBHOOK_SECRET:-}
+      SYSTEM_FROM: ${SYSTEM_FROM:-}
       MAIL_ADDRESS: ${MAIL_ADDRESS:-}
       BOOK_URL: ${BOOK_URL:-}
       WORKER: ${WORKER:-}
@@ -26,7 +26,6 @@ services:
 
   db:
     image: postgres:17-alpine
-    container_name: promptsuite-db
     restart: unless-stopped
     environment:
       POSTGRES_USER: promptsuite

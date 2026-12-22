@@ -1,7 +1,7 @@
 // End-to-end test of the dashboard against a throwaway Docker stack. It never sends real email (no Resend key).
-//   docker compose -p pstest --env-file test.env up -d --build      (test.env: PORT=3222, COOKIE_SECURE=false, no RESEND_API_KEY)
+//   docker compose -p pstest -f docker-compose.yml -f docker-compose.local.yml --env-file test.env up -d --build      (test.env: PORT=3222, COOKIE_SECURE=false, no RESEND_API_KEY)
 //   node scripts/e2e.mjs test.env houston.csv miami.csv
-//   docker compose -p pstest --env-file test.env down -v
+//   docker compose -p pstest -f docker-compose.yml -f docker-compose.local.yml --env-file test.env down -v
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import { execSync } from 'node:child_process';

@@ -1,0 +1,9 @@
+# Extras for running the stack on your own computer: publishes the site and gives the containers fixed names.
+services:
+  web:
+    image: promptsuite-web
+    container_name: promptsuite-web
+    ports:
+      - "${PORT:-3000}:3000"
+  db:
+    container_name: promptsuite-db

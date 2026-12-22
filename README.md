@@ -26,7 +26,7 @@ npm start
 ## Docker
 
 ```bash
-docker compose up -d --build     # http://localhost:3000  (set PORT=8080 to change)
+docker compose -f docker-compose.yml -f docker-compose.local.yml up -d --build   # http://localhost:3000 (PORT=8080 to change)
 ```
 
 Or without Compose:
@@ -40,11 +40,13 @@ The image uses Next.js `standalone` output (multi-stage, non-root user, healthch
 
 ## Outreach dashboard: deploy on Easypanel
 
-1. **Database:** add a Postgres service in the project and copy its internal connection URL.
-2. **App service:** build from this repo's `Dockerfile` (port 3000). Run **one instance only** (the sending worker lives inside the app).
-3. **Environment** (see `.env.example`): `DATABASE_URL`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `APP_SECRET`, `APP_URL` (the https address), `MAIL_ADDRESS`, `RESEND_API_KEY`, `RESEND_WEBHOOK_SECRET`, `SYSTEM_FROM`.
-4. **Resend:** verify a sending subdomain (for example `mail.yourdomain.com`), create an API key, and add a webhook to `{APP_URL}/api/webhooks/resend` with `email.delivered`, `email.bounced`, `email.complained`, `email.failed` and `email.received`. Receiving replies also needs the domain's inbound (MX) record from Resend.
-5. **First use:** sign in, create a mailbox on the verified domain, import the leads CSV under Contacts, then create a campaign.
+1. **Compose service:** create one from this repo, branch `main`, file `docker-compose.yml`. It runs the app and Postgres together.
+2. **Environment:** paste your variables (see `.env.example`), enable **Create .env file**, then deploy. `POSTGRES_PASSWORD` must be letters and numbers only.
+3. **Domain:** point it at service `web`, port 3000, with HTTPS.
+4. **Resend:** verify the sending domain and add a webhook to `{APP_URL}/api/webhooks/resend` with `email.delivered`, `email.bounced`, `email.complained`, `email.failed` and `email.received`.
+5. **First use:** sign in, create a mailbox, import the leads CSV under Contacts, then create a campaign.
+
+Run one instance only (the sending worker lives inside the app). The database lives in the `pgdata` volume, so back it up and don't delete it.
 
 Without `RESEND_API_KEY` the app runs in dry-run mode: messages are recorded but nothing is sent.
 Start at 10–20 emails a day on a new domain and raise it over a couple of weeks. Resend's policy expects permission-based email, so cold outreach can put the account at risk.

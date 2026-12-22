@@ -35,7 +35,7 @@ const EXTRA = {
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const pad = (n) => String(n).padStart(2, '0');
 const N = PROJECTS.length;
-const TOTAL = 4 + N + 1;
+const TOTAL = 5 + N + 1;
 const EMAIL = 'support@promptsuite.dev';
 
 // device frames: reuse the exact CSS from the website so the PDF matches it
@@ -67,10 +67,55 @@ pages.push(`<section class="page cover" id="cover">
 <h1 class="sf">Websites, dashboards<br>and systems that <em>work together.</em></h1>
 <p class="lead">A look at what we have built: brand-led websites, custom CRMs and live dashboards, each shaped around how the business actually runs.</p>
 </div>
-<div class="cv-strip">${PROJECTS.map((p) => `<a href="#p-${p.slug}" class="sf">${esc(p.label)}</a>`).join('')}</div>
 <footer class="ft"><span class="mo">promptsuite · ${EMAIL}</span><span class="mo">01 / ${pad(TOTAL)}</span></footer></section>`);
 
-// 2. What we do --------------------------------------------------------------------------------------
+// 2. The question: one version per email topic. All are built; merge.py puts one into each PDF -----------
+const QUESTIONS = {
+  general: {
+    q: 'How many customers chose someone else <em>before they ever spoke to you?</em>',
+    sub: 'They looked you up, judged what they saw in a few seconds and moved on. You never heard about it.',
+    today: ['People find you, hesitate and keep looking', 'New work depends on referrals and luck', 'Follow-ups slip on busy days'],
+    then: ['A website that earns trust at first look', 'Enquiries answered, even after hours', 'Every lead followed until it is a yes or a no'],
+  },
+  no_website: {
+    q: 'When a customer searches for you tonight, <em>what will they find?</em>',
+    sub: 'If the answer is nothing, they will not wait. They will call the business they can see.',
+    today: ['You are invisible to anyone who does not already know you', 'Your best work has nowhere to be seen', 'Competitors get the call by default'],
+    then: ['A home online that is clearly yours', 'Your work, on show day and night', 'A simple way to ask you for a quote'],
+  },
+  no_ssl: {
+    q: 'Would you walk into a shop with <em>“Not secure”</em> written on the door?',
+    sub: 'That is what browsers tell your visitors, right before they decide whether to trust you.',
+    today: ['A warning greets people before your name does', 'Careful buyers leave without saying why', 'Trust you earned offline is lost online'],
+    then: ['The padlock visitors expect to see', 'Contact forms people feel safe using', 'A first impression that matches your reputation'],
+  },
+  not_responsive: {
+    q: 'When did you last try to use your own website <em>on your phone?</em>',
+    sub: 'Your customers have. If they had to pinch, zoom and squint, many of them left.',
+    today: ['Tiny text and buttons that are hard to tap', 'Your phone number is a hunt, not a tap', 'People give up halfway'],
+    then: ['A site that fits every screen', 'One tap to call or message you', 'Easy to read, easy to choose'],
+  },
+  seo: {
+    q: 'If your next big customer searched Google today, <em>would they find you or your competitor?</em>',
+    sub: 'Being good at the work is not enough if the people who need it cannot find you.',
+    today: ['Search engines struggle to understand your pages', 'People who need you find someone else', 'Growth waits on word of mouth'],
+    then: ['Pages that say clearly what you do and where', 'The search basics done properly', 'A steady way for new people to discover you'],
+  },
+  old_design: {
+    q: 'Does your website look <em>as good as the work you actually do?</em>',
+    sub: 'People judge the business by the screen before they ever meet the people behind it.',
+    today: ['A dated look makes a strong business seem small', 'Slow pages and broken details cost confidence', 'You explain what the site should have shown'],
+    then: ['A design that shows your real quality', 'Fast, clean pages with nothing broken', 'Visitors arrive already convinced you are serious'],
+  },
+};
+const list = (items) => `<ul>${items.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`;
+for (const [topic, x] of Object.entries(QUESTIONS)) {
+  pages.push(`<section class="page ask" id="q-${topic}">${head(2, 'A question for you')}
+<div class="body"><h2 class="sf">${x.q}</h2><p class="lead">${esc(x.sub)}</p>
+<div class="vs"><div><div class="mo">Today</div>${list(x.today)}</div><div class="with"><div class="mo">With PromptSuite</div>${list(x.then)}</div></div></div></section>`);
+}
+
+// 3. What we do --------------------------------------------------------------------------------------
 const SERVICES = [
   ['Website Development', 'High-performing websites built around your brand, customers and business goals.'],
   ['AI Agents & Automation', 'Intelligent agents that handle inquiries, qualify leads and automate repetitive workflows.'],
@@ -78,34 +123,34 @@ const SERVICES = [
   ['End-to-End Lead Optimization', 'From the first impression to the final conversion, improve every stage of the customer journey.'],
   ['Custom CRM Systems', 'Centralize customers, conversations, opportunities and operations in software built around your business.'],
 ];
-pages.push(`<section class="page" id="services">${head(2, 'What we do')}
+pages.push(`<section class="page" id="services">${head(3, 'What we do')}
 <div class="body two">
 <div><div class="mo lil">Services</div><h2 class="sf big">Everything your business needs. <em>Connected by design.</em></h2>
 <p class="lead" style="max-width:640px;margin-top:36px">One team for the website, the marketing, the AI and the CRM, so they share the same data and the same goal instead of working as separate vendors.</p></div>
 <ol class="list">${SERVICES.map(([t, d], i) => `<li><span class="mo">${pad(i + 1)}</span><div><h3 class="sf">${esc(t)}</h3><p>${esc(d)}</p></div></li>`).join('')}</ol>
 </div></section>`);
 
-// 3. How we work -------------------------------------------------------------------------------------
+// 4. How we work -------------------------------------------------------------------------------------
 const STEPS = [['Discover', 'We understand your business, challenges and opportunities.'], ['Strategize', 'We map the right technology, marketing and growth systems.'], ['Build', 'We design, develop and connect your digital infrastructure.'], ['Optimize', 'We measure performance, refine workflows and improve the customer journey.']];
 const PRINC = ['Strategy before execution', 'Custom-built solutions', 'Technology and marketing working together', 'Scalable business infrastructure', 'Long-term support and optimization'];
-pages.push(`<section class="page" id="process">${head(3, 'How we work')}
+pages.push(`<section class="page" id="process">${head(4, 'How we work')}
 <div class="body">
 <div class="mo lil">Process</div><h2 class="sf big" style="max-width:1100px">From idea to <em>impact.</em></h2>
 <div class="steps">${STEPS.map(([t, d], i) => `<div class="step"><div class="sf num">${pad(i + 1)}</div><h3 class="sf">${t}</h3><p>${esc(d)}</p></div>`).join('')}</div>
 <div class="princ"><div class="mo">What we hold to</div><div class="pr">${PRINC.map((t) => `<span class="tg">${esc(t)}</span>`).join('')}</div></div>
 </div></section>`);
 
-// 4. Contents ----------------------------------------------------------------------------------------
-pages.push(`<section class="page" id="contents">${head(4, 'Selected work')}
+// 5. Contents ----------------------------------------------------------------------------------------
+pages.push(`<section class="page" id="contents">${head(5, 'Selected work')}
 <div class="body"><div style="display:flex;justify-content:space-between;align-items:flex-end;gap:40px"><div><div class="mo lil">Contents</div><h2 class="sf big">${N} projects, <em>one standard.</em></h2></div>
 <p class="lead" style="max-width:520px;margin:0">${PROJECTS.filter((p) => p.url).length} live websites and ${PROJECTS.filter((p) => !p.url).length} private apps. Click a project to jump to it.</p></div>
 <div class="toc">${PROJECTS.map((p, i) => `<a href="#p-${p.slug}" class="tc"><div class="th" style="background-image:url(${p.d})"></div><div class="tx"><span class="mo">${pad(i + 1)} · ${esc(p.kind)}</span><b class="sf">${esc(p.label)}</b><span class="sub">${p.url ? 'Live · ' + esc(p.host) : 'Private · login required'}</span></div></a>`).join('')}</div>
 </div></section>`);
 
-// 5+. One page per project ---------------------------------------------------------------------------
+// 6+. One page per project ---------------------------------------------------------------------------
 PROJECTS.forEach((p, i) => {
   const x = EXTRA[p.slug];
-  const n = 5 + i;
+  const n = 6 + i;
   const size = p.label.length <= 9 ? 120 : p.label.length <= 15 ? 100 : 80;
   const status = p.url ? `Live · <a href="${esc(p.url)}">${esc(p.host)}</a>` : esc(p.note || 'Private');
   pages.push(`<section class="page hero" id="p-${p.slug}">${head(n, `Project ${pad(i + 1)} / ${pad(N)}`)}
@@ -129,7 +174,7 @@ pages.push(`<section class="page close" id="contact">
 <div class="ct"><div><span class="mo">Email</span><b>${EMAIL}</b></div><div><span class="mo">Website</span><b>promptsuite.dev</b></div><div><span class="mo">Services</span><b>Websites · AI agents · Marketing · CRM</b></div></div></div>
 <footer class="ft"><span class="mo">promptsuite · ${EMAIL}</span><span class="mo">${pad(TOTAL)} / ${pad(TOTAL)}</span></footer></section>`);
 
-if (pages.length !== TOTAL) throw new Error(`page count ${pages.length} != ${TOTAL}`);
+if (pages.length !== TOTAL + Object.keys(QUESTIONS).length - 1) throw new Error(`page count ${pages.length} != ${TOTAL}`);
 
 const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>PromptSuite Portfolio</title>
 <link rel="stylesheet" href="fonts/fonts.css">
@@ -157,11 +202,17 @@ a{color:inherit;text-decoration:none}
 .cv-art::before{content:"";position:absolute;inset:-12%;background:radial-gradient(closest-side,rgba(188,165,245,.2),transparent);z-index:-1}
 .cv-main{position:absolute;left:96px;top:240px;z-index:2;max-width:1100px}
 .cover h1,.close h1{margin:26px 0 38px;font-size:128px;line-height:1.0}
-.cv-strip{position:absolute;left:96px;right:96px;bottom:110px;display:flex;gap:44px;flex-wrap:wrap;border-top:1px solid #24242D;padding-top:30px;font-size:34px;color:#8a8896;z-index:2}
-.cv-strip a:hover{color:#fff}
 .cta{display:inline-flex;align-items:center;gap:16px;height:66px;padding:0 34px;border-radius:99px;background:var(--lil);color:#09090B;font:500 22px/1 Inter,sans-serif}
 .cta i{font-style:normal}.cta.big{height:84px;font-size:28px;padding:0 46px;margin-bottom:64px}
 .ct{display:flex;gap:70px}.ct div{display:grid;gap:8px}.ct b{font:400 26px/1.2 Inter;color:#d6d4dc}
+
+/* the question */
+.ask .body{top:200px;display:flex;flex-direction:column;justify-content:center;bottom:150px}
+.ask h2{margin:0;font-size:104px;line-height:1.06;max-width:1560px}
+.ask .lead{margin-top:40px;max-width:1000px;font-size:32px}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:120px;margin-top:90px;max-width:1560px}
+.vs ul{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:18px;font-size:27px;color:#8a8896}
+.vs .with .mo{color:#CDBBF8}.vs .with ul{color:#F2F0F5}
 
 /* content pages */
 .body{position:absolute;left:96px;right:96px;top:150px;bottom:110px;z-index:2}

@@ -126,6 +126,7 @@ ok((await press(token, 'Call me Friday')).status === 200 && inCount() === '1' &&
 await press(token); ok(inCount() === '1', 'second press is not duplicated');
 ok((await fetch(`${B}/email/logo-spin-v2.gif`)).headers.get('content-type') === 'image/gif', 'animated logo served');
 ok((await fetch(`${B}/PromptSuite-Portfolio.pdf`)).headers.get('content-type') === 'application/pdf', 'portfolio PDF served');
+for (const t of ['no_website', 'no_ssl', 'not_responsive', 'seo', 'old_design']) ok((await fetch(`${B}/portfolio/${t}.pdf`)).headers.get('content-type') === 'application/pdf', `portfolio for ${t} served`);
 ok((await call(admin, 'POST', '/api/auth/logout')).s === 200 && (await call(admin, 'GET', '/dashboard')).s === 307, 'logout');
 console.log('failures:', fail);
 process.exit(fail ? 1 : 0);

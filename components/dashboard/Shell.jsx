@@ -65,7 +65,7 @@ export default function Shell({ children, user, unread = 0 }) {
         </aside>
       )}
 
-      <main className="mnc">
+      <main className={`mnc${isInbox ? ' fill' : ''}`}>
         <div className="tbar">
           <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
             {isInbox && (
@@ -76,10 +76,11 @@ export default function Shell({ children, user, unread = 0 }) {
             <h1 className="sf" style={{ margin: 0, fontSize: 30, lineHeight: 1 }}>{TITLES[path] || 'Dashboard'}</h1>
           </div>
           <div className="tb-r" style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-            <label className="fl" style={{ display: 'block' }}>
-              <span style={{ position: 'absolute', left: -9999 }}>Search</span>
-              <input className="inp" type="search" placeholder="Search contacts, emails…" style={{ width: 240, height: 38 }} />
-            </label>
+            {!isInbox && (
+              <form action="/dashboard/contacts">
+                <input className="inp" type="search" name="q" aria-label="Search contacts" placeholder="Search contacts…" style={{ width: 240, height: 38 }} />
+              </form>
+            )}
             <Link href="/dashboard/campaigns/new" className="bt p">
               <svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" fill="none" aria-hidden="true"><path d="M7 1v12M1 7h12" /></svg>New campaign
             </Link>

@@ -3,6 +3,7 @@ import { requireUser } from '@/lib/auth/session';
 import { query, one } from '@/lib/db';
 import { mailboxIdsFor } from '@/lib/access';
 import CampaignControls from '@/components/dashboard/CampaignControls';
+import LiveRefresh from '@/components/dashboard/LiveRefresh';
 
 export const metadata = { title: 'Campaigns' };
 export const dynamic = 'force-dynamic';
@@ -26,12 +27,40 @@ export default async function CampaignPage({ searchParams }) {
     [ids],
   );
 
+  // Overview across every mailbox this person can use: campaigns and hand-written emails alike.
+  const o = await one(
+    `select (select count(*)::int from leads) contacts,
+       (select count(*)::int from leads where status = 'new') ready,
+       count(*) filter (where direction = 'out' and (created_at at time zone 'Asia/Karachi')::date = (now() at time zone 'Asia/Karachi')::date)::int today,
+       count(*) filter (where direction = 'out')::int sent,
+       count(distinct lead_id) filter (where direction = 'in')::int replies,
+       count(*) filter (where direction = 'out' and status in ('bounced','complained','failed'))::int problems
+     from messages where mailbox_id = any($1::uuid[])`,
+    [ids],
+  );
+  const overview = (
+    <>
+      <div className="row-b"><span className="lbl">All activity</span><LiveRefresh every={5000} /></div>
+      <div className="stats">
+        {[['Contacts', o.contacts, `${o.ready.toLocaleString()} not emailed yet`, '/dashboard/contacts'],
+          ['Emails sent', o.sent, `${o.today} today`, '/dashboard/inbox?f=sent'],
+          ['Replies', o.replies, o.sent ? 'people who wrote back' : 'none yet', '/dashboard/inbox'],
+          ['Problems', o.problems, 'bounced or failed', '/dashboard/contacts?status=bounced']].map(([label, n, sub, to]) => (
+          <Link key={label} href={to} className="cd stat"><div className="lbl">{label}</div><div className="sf">{n.toLocaleString()}</div><div className="sub">{sub}</div></Link>
+        ))}
+      </div>
+    </>
+  );
+
   if (all.length === 0) {
     return (
-      <div className="cd vw" style={{ padding: 32 }}>
+      <div className="vw" style={{ display: 'grid', gap: 16 }}>
+      {overview}
+      <div className="cd" style={{ padding: 32 }}>
         <div className="sf" style={{ fontSize: 28 }}>No campaigns yet</div>
         <p style={{ color: '#96949F', margin: '8px 0 20px', maxWidth: 560 }}>A campaign picks the leads to contact, the mailbox they come from and the daily limit. Emails go out evenly through your send window, so you stay inside your quota.</p>
         {ids.length ? <Link href="/dashboard/campaigns/new" className="bt p">New campaign</Link> : <p className="sub">You need a mailbox first. {me.role === 'admin' ? <Link href="/dashboard/mailboxes" style={{ color: '#BCA5F5' }}>Add one</Link> : 'Ask an admin to assign one to you.'}</p>}
+      </div>
       </div>
     );
   }
@@ -65,6 +94,7 @@ export default async function CampaignPage({ searchParams }) {
 
   return (
     <div className="vw" style={{ display: 'grid', gap: 20 }}>
+      {overview}
       {all.length > 1 && (
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           {all.map((x) => <Link key={x.id} href={`/dashboard?c=${x.id}`} className={`tg${x.id === c.id ? ' on' : ''}`}>{x.name} · {x.status}</Link>)}

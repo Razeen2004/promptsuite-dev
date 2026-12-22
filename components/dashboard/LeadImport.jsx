@@ -14,7 +14,10 @@ export default function LeadImport({ compact = false }) {
     if (!file) return;
     setBusy(true); setMsg(''); setErr('');
     const fd = new FormData();
+    const list = window.prompt('Name this list (for example: Houston or Miami). You can filter contacts by it.', '');
+    if (list === null) { e.target.value = ''; return; }
     fd.set('file', file);
+    fd.set('list', list);
     try {
       const res = await fetch('/api/leads/import', { method: 'POST', body: fd });
       const data = await res.json().catch(() => ({}));

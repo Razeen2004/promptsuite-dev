@@ -3,10 +3,12 @@ import { one, query } from '@/lib/db';
 import { getUser } from '@/lib/auth/session';
 import { mailboxIdsFor } from '@/lib/access';
 import { sendOne } from '@/lib/mail/outbound';
-import { isEmail } from '@/lib/leads/classify';
+import { isEmail, guessFirstName } from '@/lib/leads/classify';
+import { buildCustomEmail } from '@/lib/mail/templates';
+import { unsubPage, unsubOneClick } from '@/lib/mail/unsub';
 
 const bad = (error, status = 422) => NextResponse.json({ error }, { status });
-const STAGES = ['Lead', 'Replied', 'Interested', 'Asked for work', 'Call requested', 'Call booked', 'Won', 'Not interested', 'Auto-reply'];
+const STAGES = ['Lead', 'Contacted', 'Replied', 'Interested', 'Asked for work', 'Call requested', 'Call booked', 'Won', 'Not interested', 'Auto-reply'];
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 // Members may only act on conversations that involve one of their own mailboxes.
@@ -40,6 +42,7 @@ export async function POST(req) {
   const b = await req.json().catch(() => ({}));
   const body = String(b.body || '').trim();
   if (!body) return bad('Write something first.');
+  if (b.mode === 'new') return sendNew(user, b, body);
   const lead = await one('select * from leads where id = $1', [b.leadId]);
   if (!lead || !(await canAccess(user, lead.id))) return bad('Conversation not found', 404);
   const allowed = await mailboxIdsFor(user);
@@ -83,4 +86,43 @@ export async function POST(req) {
   );
   await query('update leads set last_activity_at = now(), archived = false where id = $1', [lead.id]);
   return NextResponse.json({ ok: true, dry: !!res.dry });
+}
+
+// A brand new email to anyone, from one of the user's mailboxes.
+async function sendNew(user, b, body) {
+  const to = String(b.to || '').trim().toLowerCase();
+  const subject = String(b.subject || '').trim().slice(0, 200);
+  if (!isEmail(to)) return bad('Enter a valid email address.');
+  if (!subject) return bad('Add a subject.');
+  if (!(await mailboxIdsFor(user)).includes(b.mailboxId)) return bad('Choose one of your mailboxes.', 403);
+  const mailbox = await one('select id, address, display_name from mailboxes where id = $1', [b.mailboxId]);
+  if (await one('select 1 from suppressions where email = $1', [to])) return bad('This person unsubscribed or bounced, so you can’t email them.', 409);
+
+  let lead = await one('select id from leads where lower(email) = $1', [to]);
+  if (!lead) {
+    lead = await one(
+      `insert into leads (dedupe_key, name, first_name, email, status, source) values ($1,$2,$3,$1,'new','manual')
+       on conflict (dedupe_key) do update set email = excluded.email returning id`,
+      [to, String(b.name || '').trim().slice(0, 120) || to, guessFirstName(to)],
+    );
+  }
+
+  const mail = buildCustomEmail({ subject, body, mailbox, unsubUrl: unsubPage(lead.id), address: process.env.MAIL_ADDRESS || '', design: b.design !== false });
+  const res = await sendOne({
+    mailbox, to, subject, html: mail.html, text: mail.text,
+    headers: { 'List-Unsubscribe': `<${unsubOneClick(lead.id)}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' },
+  });
+  if (res.error) return bad(`Could not send: ${res.error}`, 502);
+
+  await query(
+    `insert into messages (lead_id, mailbox_id, sent_by, direction, from_address, to_address, subject, html, body_text, resend_id, status, folder, template_key)
+     values ($1,$2,$3,'out',$4,$5,$6,$7,$8,$9,$10,'sent',$11)`,
+    [lead.id, mailbox.id, user.id, mailbox.address, to, subject, mail.html, mail.text, res.id, res.dry ? 'dry_run' : 'sent', mail.key],
+  );
+  await query(
+    `update leads set status = case when status in ('new','queued','no_email') then 'sent' else status end,
+       stage = case when stage = 'Lead' then 'Contacted' else stage end, archived = false, last_activity_at = now() where id = $1`,
+    [lead.id],
+  );
+  return NextResponse.json({ ok: true, dry: !!res.dry, leadId: lead.id });
 }

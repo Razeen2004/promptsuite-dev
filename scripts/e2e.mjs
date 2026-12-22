@@ -36,12 +36,12 @@ for (const [i, list] of [[3, 'Houston'], [4, 'Miami']]) {
   const imp = await call(admin, 'POST', '/api/leads/import', fd);
   rows += imp.j.stats?.rows || 0;
   console.log('  ', list, JSON.stringify(imp.j.stats));
-  ok(imp.s === 200 && imp.j.stats.created + imp.j.stats.updated === imp.j.stats.rows - imp.j.stats.noName, 'import ' + list, imp.t.slice(0, 200));
+  ok(imp.s === 200 && imp.j.stats.created + imp.j.stats.updated === imp.j.stats.rows - imp.j.stats.noName - imp.j.stats.noEmail - imp.j.stats.invalidEmail, 'import ' + list, imp.t.slice(0, 200));
   const again = await call(admin, 'POST', '/api/leads/import', fd);
   ok(again.j.stats?.created === 0, 're-import ' + list + ' adds nothing', again.t.slice(0, 200));
 }
 console.log('   contacts in database:', sql('select count(*) from leads'), 'of', rows, 'rows; by list', sql("select string_agg(source||' '||n, ', ') from (select source, count(*) n from leads group by 1) x"));
-ok(sql("select count(*) from leads where state is null and address is not null") < '50', 'state parsed from address', sql("select count(*) from leads where state is null and address is not null"));
+ok(sql("select count(*) from leads where state is null and address is not null").padStart(4, '0') < '0050', 'state parsed from address', sql("select count(*) from leads where state is null and address is not null"));
 const base = { name: 'T', dailyLimit: 80, windowStart: '00:00', windowEnd: '23:59', timezone: 'UTC', maxLeads: 3 };
 ok((await call(mem, 'POST', '/api/campaigns', { ...base, mailboxId: m1.j.id })).s === 422, 'member cannot use other mailbox');
 ok((await call(admin, 'POST', '/api/campaigns', { ...base, mailboxId: ro.j.id })).s === 422, 'receive-only refused');
@@ -91,6 +91,22 @@ for (const qs of ['?list=Miami', '?state=Texas&tier=A', '?issue=no_ssl,seo&statu
   const r = await call(admin, 'GET', '/dashboard/contacts' + qs);
   ok(r.s === 200 && r.t.includes('Website problems'), 'contacts ' + qs);
 }
+// no contact without an email is ever imported
+ok(sql('select count(*) from leads where email is null') === '0', 'no contacts without email');
+const paged = await call(admin, 'GET', '/dashboard/contacts?size=25&page=3');
+ok(paged.s === 200 && paged.t.includes('aria-current="page"'), 'contacts pagination');
+// delete: admin only, ticked rows or everything matching the filters
+const before = Number(sql('select count(*) from leads'));
+const some = sql("select string_agg(id::text, ',') from (select id from leads order by name limit 2) x").split(',');
+ok((await call(mem, 'DELETE', '/api/leads', { ids: some })).s === 403, 'member cannot delete');
+const d1 = await call(admin, 'DELETE', '/api/leads', { ids: some });
+ok(d1.j.deleted === 2 && Number(sql('select count(*) from leads')) === before - 2, 'delete selected', d1.t);
+const miami = Number(sql("select count(*) from leads where source='Miami'"));
+ok((await call(admin, 'DELETE', '/api/leads', { filter: { list: 'Miami' }, expect: 1 })).s === 409, 'delete-all refused when count differs');
+const d2 = await call(admin, 'DELETE', '/api/leads', { filter: { list: 'Miami' }, expect: miami });
+ok(d2.j.deleted === miami && sql("select count(*) from leads where source='Miami'") === '0', 'delete all matching a filter', d2.t);
+ok((await call(admin, 'DELETE', '/api/leads', {})).s === 422 && Number(sql('select count(*) from leads')) === before - 2 - miami, 'empty delete request does nothing');
+ok((await call(admin, 'GET', '/dashboard/templates')).s === 200, 'templates page');
 ok((await call(admin, 'POST', '/api/auth/logout')).s === 200 && (await call(admin, 'GET', '/dashboard')).s === 307, 'logout');
 console.log('failures:', fail);
 process.exit(fail ? 1 : 0);

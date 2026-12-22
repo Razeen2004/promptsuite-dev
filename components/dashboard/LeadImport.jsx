@@ -24,7 +24,7 @@ export default function LeadImport({ compact = false }) {
       if (!res.ok) setErr(data.error || 'Import failed.');
       else {
         const s = data.stats;
-        setMsg(`${s.created} new, ${s.updated} updated · ${s.withEmail} with email, ${s.noEmail} phone-only`);
+        setMsg(`${s.created} new, ${s.updated} updated · ${s.noEmail + s.invalidEmail} skipped (no usable email)`);
         router.refresh();
       }
     } catch { setErr('Could not reach the server.'); }

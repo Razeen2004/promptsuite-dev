@@ -65,7 +65,7 @@ export default function Shell({ children, user, unread = 0 }) {
         </aside>
       )}
 
-      <main className={`mnc${isInbox ? ' fill' : ''}`}>
+      <main className={`mnc${isInbox ? ' fill' : path === '/dashboard/templates' ? ' fill tp' : ''}`}>
         <div className="tbar">
           <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
             {isInbox && (

@@ -108,12 +108,14 @@ textarea.inp{height:auto;padding:12px;line-height:1.55;resize:none}
 @media(max-width:1250px){.mbx-r{display:none}.mbx-h .info-t{display:none}}
 @media(max-width:900px){
   .ap:has(.mbx){flex-wrap:nowrap;flex-direction:column;height:100dvh;overflow:hidden}
-  .mnc.fill{flex:1;min-height:0;height:auto;overflow:hidden}
-  .mnc.fill>.tbar{display:flex;flex-wrap:nowrap;min-height:52px;height:52px;padding:0 12px}
-  .mnc.fill>.tbar h1{display:none}
-  .mnc.fill>.tbar .tb-r{width:auto}
-  .mnc.fill>.pgc{padding:8px}
-  .mnc.fill>.tbar .tb-r{display:none}
+  .mnc.fill:not(.tp){flex:1;min-height:0;height:auto;overflow:hidden}
+  .mnc.fill:not(.tp)>.tbar{display:flex;flex-wrap:nowrap;min-height:52px;height:52px;padding:0 12px}
+  .mnc.fill:not(.tp)>.tbar h1{display:none}
+  .mnc.fill:not(.tp)>.tbar .tb-r{width:auto}
+  .mnc.fill:not(.tp)>.pgc{padding:8px}
+  .mnc.fill:not(.tp)>.tbar .tb-r{display:none}
+  .mnc.fill.tp{display:block;overflow:visible}
+  .tpl{flex-direction:column}.tpl-l{flex:none!important;width:100%!important;max-height:240px}.tpl-r iframe{height:75vh!important;flex:none!important}
   .mbx.open .mbx-bar{display:none}
   .mbx-bar{gap:8px}.mbx-bar .live{display:none}.seg a{padding:0 10px}
   .mbx-l{flex:1;width:auto;border:0}
@@ -214,3 +216,21 @@ textarea.inp{height:auto;padding:12px;line-height:1.55;resize:none}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .stat{display:block;padding:14px 18px}.stat:hover{border-color:#4a4858}.stat .sf{font-size:34px;line-height:1.15}
 @media(max-width:800px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ---------- templates: one screen, list and preview scroll on their own ---------- */
+.tpl{flex:1;min-height:0;display:flex;gap:16px}
+.tpl-l{flex:0 0 270px;width:270px;display:flex;flex-direction:column;gap:10px}
+.tpl-l>*{flex:none}
+.tpl-r{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:10px}
+.tpl-r iframe{flex:1;min-height:0;width:100%;border:1px solid #24242D;border-radius:12px;background:#09090B}
+/* ---------- contacts: selection and pages ---------- */
+.selbar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:10px 16px;border:1px solid rgba(188,165,245,.55);background:rgba(188,165,245,.09);border-radius:10px;position:sticky;top:76px;z-index:6;backdrop-filter:blur(10px)}
+.selbar .lnk{margin:0}.selbar .danger{margin-left:auto}
+.bt.danger{border-color:rgba(255,138,138,.6);color:#ff9d9d!important}.bt.danger:hover{background:rgba(255,138,138,.12);border-color:#ff8a8a}
+.tbl .ck{width:38px;padding-right:0}
+.tbl input[type=checkbox]{width:16px;height:16px;accent-color:#BCA5F5;cursor:pointer;margin:0}
+.pager{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.pager nav{display:flex;gap:4px;align-items:center}
+.pager nav a,.pager nav span{min-width:32px;height:32px;padding:0 8px;display:inline-grid;place-items:center;border-radius:8px;border:1px solid #24242D;font-size:13px}
+.pager nav span{color:#4a4858;border-color:transparent}
+.pager nav a:hover{border-color:#BCA5F5}.pager nav a.on{background:#BCA5F5;border-color:#BCA5F5;color:#09090B;font-weight:500}

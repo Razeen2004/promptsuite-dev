@@ -44,7 +44,8 @@ The image uses Next.js `standalone` output (multi-stage, non-root user, healthch
 2. **Environment:** paste your variables (see `.env.example`), enable **Create .env file**, then deploy. `POSTGRES_PASSWORD` must be letters and numbers only.
 3. **Domain:** point it at service `web`, port 3000, with HTTPS.
 4. **Resend:** verify the sending domain and add a webhook to `{APP_URL}/api/webhooks/resend` with `email.delivered`, `email.bounced`, `email.complained`, `email.failed` and `email.received`.
-5. **First use:** sign in, create a mailbox, import the leads CSV under Contacts, then create a campaign.
+5. **Admin login:** open the `web` service console and run `node scripts/seed.mjs`. It asks for the email and password; run it again to reset a password.
+6. **First use:** sign in, create a mailbox, import the leads CSV under Contacts, then create a campaign.
 
 Run one instance only (the sending worker lives inside the app). The database lives in the `pgdata` volume, so back it up and don't delete it.
 

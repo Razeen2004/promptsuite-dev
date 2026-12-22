@@ -130,7 +130,8 @@ textarea.inp{height:auto;padding:12px;line-height:1.55;resize:none}
 
 /* ---------- auth ---------- */
 .au{min-height:100vh;min-height:100dvh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);background:#09090B;color:#F2F0F5;font:400 14px/1.45 var(--f-sans),Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-.au *{box-sizing:border-box}.au button,.au input{font:inherit;color:inherit}.au a{color:inherit;text-decoration:none}
+.au *{box-sizing:border-box}.au button,.au input,.au textarea{font:inherit;color:inherit}
+.au textarea.inp{color:#fff;caret-color:#BCA5F5}.au a{color:inherit;text-decoration:none}
 .au-f{display:flex;flex-direction:column;padding:32px 48px;min-height:100vh;min-height:100dvh}
 .au-in{margin:auto;width:100%;max-width:400px;padding:48px 0}
 .au-in h1{margin:0;font-size:46px;line-height:1.02}

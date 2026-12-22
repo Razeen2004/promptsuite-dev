@@ -21,7 +21,7 @@ export default async function TemplatesPage({ searchParams }) {
     mail = buildEmail({
       lead: SAMPLE_LEAD(key === 'general' ? [] : key.split('+')),
       mailbox: { address: 'hello@example.com', display_name: 'Razeen' },
-      unsubUrl: '#', address: process.env.MAIL_ADDRESS || 'Your business mailing address',
+      unsubUrl: '#', interestUrl: '#', address: process.env.MAIL_ADDRESS,
     });
   }
 
@@ -43,7 +43,7 @@ export default async function TemplatesPage({ searchParams }) {
           <>
             <div className="cd" style={{ padding: '10px 16px' }}><div className="mo" style={{ fontSize: 10 }}>Subject</div><div style={{ marginTop: 2 }}>{mail.subject}</div></div>
             <iframe title="Email preview" srcDoc={mail.html} sandbox="allow-same-origin" />
-            <p className="sub" style={{ margin: 0 }}>Sample details shown; each lead’s own are filled in. Gmail and Outlook show the email without movement.</p>
+            <p className="sub" style={{ margin: 0 }}>Sample details shown; each lead’s own are filled in. The logo is an animated image; Outlook on desktop shows it still.</p>
           </>
         ) : <div className="cd">No leads ready, so there’s nothing to preview.</div>}
       </div>

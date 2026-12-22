@@ -33,7 +33,7 @@ export default async function SettingsPage() {
           <p className="sub" style={{ margin: '0 0 8px' }}>{key ? 'Emails are really sent through Resend.' : 'No API key is set, so campaigns prepare and log emails but nothing leaves the server.'}</p>
           <Row label="RESEND_API_KEY" ok={key} />
           <Row label="RESEND_WEBHOOK_SECRET" ok={hook} />
-          <Row label="MAIL_ADDRESS (shown in every email footer)" ok={!!process.env.MAIL_ADDRESS} detail={process.env.MAIL_ADDRESS} />
+          <Row label="MAIL_ADDRESS (email footer, optional)" ok detail={process.env.MAIL_ADDRESS || 'Not set'} />
           <Row label="APP_URL (used in links and the logo)" ok={!!process.env.APP_URL} detail={appUrl()} />
           <Row label="APP_SECRET (signs unsubscribe links)" ok={!!process.env.APP_SECRET} />
           <p className="sub" style={{ margin: '14px 0 0' }}>These are set as environment variables on the server (Easypanel → Environment), never in the browser.</p>

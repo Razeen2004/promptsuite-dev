@@ -7,7 +7,7 @@ import crypto from 'node:crypto';
 import { execSync } from 'node:child_process';
 const env = Object.fromEntries(fs.readFileSync(process.argv[2], 'utf8').trim().split('\n').map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1)]));
 const B = 'http://localhost:3222';
-const sql = (q) => execSync(`docker exec -i promptsuite-db psql -U promptsuite -d promptsuite -tAc "${q}"`).toString().trim();
+const sql = (q) => execSync(`docker exec -i ${env.DB_CONTAINER || 'promptsuite-db'} psql -U promptsuite -d promptsuite -tAc "${q}"`).toString().trim();
 let fail = 0;
 const ok = (c, m, x = '') => { console.log(c ? 'PASS' : 'FAIL', m, c ? '' : x); if (!c) fail++; };
 async function call(jar, method, url, body, headers = {}) {
@@ -113,6 +113,19 @@ const d2 = await call(admin, 'DELETE', '/api/leads', { filter: { list: 'Miami' }
 ok(d2.j.deleted === miami && sql("select count(*) from leads where source='Miami'") === '0', 'delete all matching a filter', d2.t);
 ok((await call(admin, 'DELETE', '/api/leads', {})).s === 422 && Number(sql('select count(*) from leads')) === before - 2 - miami, 'empty delete request does nothing');
 ok((await call(admin, 'GET', '/dashboard/templates')).s === 200, 'templates page');
+// the button in the email: a confirmed click shows up as a reply in the inbox
+const { createHmac } = await import('node:crypto');
+const who = sql("select id from leads where status='new' order by name limit 1");
+const token = `${who}.${createHmac('sha256', env.APP_SECRET).update(`interest:${who}`).digest('base64url')}`;
+const inCount = () => sql(`select count(*) from messages where lead_id='${who}' and direction='in'`);
+const land = await fetch(`${B}/interested/${token}`);
+ok(land.status === 200 && (await land.text()).includes('Yes, send it to me') && inCount() === '0', 'opening the link records nothing');
+const press = (t, note) => fetch(`${B}/api/interested`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token: t, note }) });
+ok((await press(`${who}.wrong`)).status === 400, 'forged interest link refused');
+ok((await press(token, 'Call me Friday')).status === 200 && inCount() === '1' && sql(`select status||' '||unread from leads where id='${who}'`) === 'replied true', 'button press shows as unread reply');
+await press(token); ok(inCount() === '1', 'second press is not duplicated');
+ok((await fetch(`${B}/email/logo-spin-v2.gif`)).headers.get('content-type') === 'image/gif', 'animated logo served');
+ok((await fetch(`${B}/PromptSuite-Portfolio.pdf`)).headers.get('content-type') === 'application/pdf', 'portfolio PDF served');
 ok((await call(admin, 'POST', '/api/auth/logout')).s === 200 && (await call(admin, 'GET', '/dashboard')).s === 307, 'logout');
 console.log('failures:', fail);
 process.exit(fail ? 1 : 0);

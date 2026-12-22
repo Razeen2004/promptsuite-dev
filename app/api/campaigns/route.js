@@ -3,7 +3,6 @@ import { one, query } from '@/lib/db';
 import { getUser } from '@/lib/auth/session';
 import { mailboxIdsFor } from '@/lib/access';
 import { ISSUES } from '@/lib/leads/classify';
-import { resendConfigured } from '@/lib/mail/client';
 
 const bad = (error, status = 422) => NextResponse.json({ error }, { status });
 // Minutes between emails: empty means automatic.
@@ -62,7 +61,6 @@ export async function PATCH(req) {
   if (user.role !== 'admin' && !(await mailboxIdsFor(user)).includes(c.mailbox_id)) return bad('Not allowed', 403);
 
   if (b.action === 'start' || b.action === 'resume') {
-    if (resendConfigured() && !process.env.MAIL_ADDRESS) return bad('Set MAIL_ADDRESS (your business mailing address) first. It must appear in every marketing email.');
     await query("update campaigns set status = 'running', next_send_at = null where id = $1", [c.id]);
   } else if (b.action === 'gap') {
     const minutes = gap(b.gapMinutes);

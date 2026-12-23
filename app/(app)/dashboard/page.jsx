@@ -124,6 +124,8 @@ export default async function CampaignPage({ searchParams }) {
         <CampaignControls id={c.id} status={c.status} />
       </div>
 
+      {c.status === 'paused' && <div className="cd" role="alert" style={{ borderColor: 'rgba(227,178,107,.6)', color: '#E8BE7F' }}>{c.pause_reason || 'Paused. A campaign stops by itself if more than 5% of emails bounce or Resend’s sending limit is reached.'}</div>}
+
       {stalled && <div className="cd" role="alert" style={{ borderColor: 'rgba(255,138,138,.6)', color: '#ff9d9d' }}>The scheduler hasn’t checked in{beat ? ` for ${Math.round(beat.age / 60)} min` : ' yet'}, so nothing is being sent. Restart the app, and make sure WORKER is not set to off.</div>}
 
       <div className="cd" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 14, flexWrap: 'wrap', padding: '12px 18px' }}>

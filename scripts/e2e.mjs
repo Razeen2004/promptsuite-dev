@@ -138,6 +138,17 @@ await press(token); ok(inCount() === '1', 'second press is not duplicated');
 ok((await fetch(`${B}/email/logo-spin-v2.gif`)).headers.get('content-type') === 'image/gif', 'animated logo served');
 ok((await fetch(`${B}/PromptSuite-Portfolio.pdf`)).headers.get('content-type') === 'application/pdf', 'portfolio PDF served');
 for (const t of ['no_website', 'no_ssl', 'not_responsive', 'seo', 'old_design']) ok((await fetch(`${B}/portfolio/${t}.pdf`)).headers.get('content-type') === 'application/pdf', `portfolio for ${t} served`);
+// bounce safety stop: says why, and Resume really resumes
+const g = (await call(admin, 'POST', '/api/campaigns', { ...base, name: 'Guard', maxLeads: 30, mailboxId: m1.j.id, startOn: '2000-01-01' })).j.id;
+sql(`update campaign_leads set status='sent', sent_at=now() - interval '1 day' where campaign_id='${g}' and lead_id in (select lead_id from campaign_leads where campaign_id='${g}' limit 20)`);
+sql(`update leads set status='bounced' where id in (select lead_id from campaign_leads where campaign_id='${g}' and status='sent' limit 2)`);
+await call(admin, 'PATCH', '/api/campaigns', { id: g, action: 'start' });
+await new Promise((r) => setTimeout(r, 20000));
+ok(sql(`select status||' '||(pause_reason like '%2 of 20%') from campaigns where id='${g}'`) === 'paused true', 'bounce stop records the reason');
+ok((await call(admin, 'GET', `/dashboard?c=${g}`)).t.includes('Stopped for safety'), 'dashboard says why it paused');
+await call(admin, 'PATCH', '/api/campaigns', { id: g, action: 'resume' });
+await new Promise((r) => setTimeout(r, 20000));
+ok(sql(`select status||' '||(select count(*) from campaign_leads where campaign_id='${g}' and status='sent') from campaigns where id='${g}'`) === 'running 21', 'resume carries on sending');
 ok((await call(admin, 'POST', '/api/auth/logout')).s === 200 && (await call(admin, 'GET', '/dashboard')).s === 307, 'logout');
 console.log('failures:', fail);
 process.exit(fail ? 1 : 0);

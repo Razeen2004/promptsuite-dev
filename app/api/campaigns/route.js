@@ -68,7 +68,9 @@ export async function PATCH(req) {
   if (user.role !== 'admin' && !(await mailboxIdsFor(user)).includes(c.mailbox_id)) return bad('Not allowed', 403);
 
   if (b.action === 'start' || b.action === 'resume') {
-    await query("update campaigns set status = 'running', next_send_at = null where id = $1", [c.id]);
+    await query(
+      `update campaigns set status = 'running', next_send_at = null, pause_reason = null,
+         resumed_at = case when $2 then now() else resumed_at end where id = $1`, [c.id, b.action === 'resume']);
   } else if (b.action === 'gap') {
     const minutes = gap(b.gapMinutes);
     if (minutes === undefined) return bad('Gap must be a whole number of minutes from 1 to 1440, or empty.');
@@ -78,7 +80,7 @@ export async function PATCH(req) {
          next_send_at = (select max(sent_at) from campaign_leads where campaign_id = $1) + make_interval(mins => $2)
        where id = $1`, [c.id, minutes]);
   } else if (b.action === 'pause') {
-    await query("update campaigns set status = 'paused' where id = $1", [c.id]);
+    await query("update campaigns set status = 'paused', pause_reason = 'Paused by you.' where id = $1", [c.id]);
   } else if (b.action === 'delete') {
     if (c.status === 'running') return bad('Pause the campaign before deleting it.');
     await query('delete from campaigns where id = $1', [c.id]);

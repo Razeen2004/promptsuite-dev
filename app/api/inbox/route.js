@@ -3,6 +3,8 @@ import { one, query } from '@/lib/db';
 import { getUser } from '@/lib/auth/session';
 import { mailboxIdsFor } from '@/lib/access';
 import { sendOne } from '@/lib/mail/outbound';
+import { resendConfigured } from '@/lib/mail/client';
+import { verifyRecipient } from '@/lib/send/verify';
 import { isEmail, guessFirstName } from '@/lib/leads/classify';
 import { buildCustomEmail } from '@/lib/mail/templates';
 import { unsubPage, unsubOneClick } from '@/lib/mail/unsub';
@@ -107,6 +109,10 @@ async function sendNew(user, b, body) {
     );
   }
 
+  if (resendConfigured()) {
+    const check = await verifyRecipient(lead.id, to);
+    if (!check.ok) return bad(check.detail, check.retry ? 503 : 422);
+  }
   const mail = buildCustomEmail({ subject, body, mailbox, unsubUrl: unsubPage(lead.id), address: process.env.MAIL_ADDRESS || '', design: b.design !== false });
   const res = await sendOne({
     mailbox, to, subject, html: mail.html, text: mail.text,

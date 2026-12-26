@@ -16,7 +16,9 @@ registerHooks({
   },
 });
 const { runCampaign } = await import('../lib/send/engine.js');
-const { domainProblem } = await import('../lib/send/domain.js');
+const { domainProblem, DNS_UNKNOWN } = await import('../lib/send/domain.js');
+const { auditPage, verifyAuditToken, verifyInterestToken, verifyUnsubToken } = await import('../lib/mail/unsub.js');
+const { verifyRecipient } = await import('../lib/send/verify.js');
 const { handleDelivery } = await import('../lib/send/inbound.js');
 const { resend } = await import('../lib/mail/client.js');
 const { SCHEMA } = await import('../lib/db/schema.js');
@@ -26,7 +28,9 @@ test('domain checks preserve implicit MX and tolerate DNS outages', async () => 
   const check = dns => domainProblem('lead@example.test', dns);
   assert.ok(await check({ resolveMx: fail('ENOTFOUND') }));
   assert.ok(await check({ resolveMx: async () => [{ exchange: '' }] }));
-  assert.equal(await check({ resolveMx: fail('ETIMEOUT') }), null);
+  assert.equal(await check({ resolveMx: fail('ETIMEOUT') }), DNS_UNKNOWN);
+  assert.ok(await domainProblem('a..b@example.test', {}));
+  assert.ok(await domainProblem('lead@-example.test', {}));
   const noMx = { resolveMx: fail('ENODATA'), resolve4: fail('ENODATA'), resolve6: fail('ENODATA') };
   assert.ok(await check(noMx));
   assert.equal(await check({ ...noMx, resolve6: async () => ['::1'] }), null);
@@ -62,6 +66,17 @@ test('continues after high bounce rates and pauses on provider quota', async t =
   assert.equal((await db.query('select status from campaigns')).rows[0].status, 'running');
   error = null;
   for (let i=0; i<20; i++) assert.equal(await run(), 'sent');
+  const { rows: messages } = await db.query('select lead_id,html,body_text from messages');
+  for (const message of messages) {
+    const link = auditPage(message.lead_id);
+    assert.ok(message.html.includes('href="' + link + '"'));
+    assert.ok(message.body_text.includes(link));
+    const token = link.split('/').pop();
+    assert.equal(verifyAuditToken(token), message.lead_id);
+    assert.equal(verifyAuditToken(token + 'x'), null);
+    assert.equal(verifyInterestToken(token), null);
+    assert.equal(verifyUnsubToken(token), null);
+  }
   const bounce = (email_id, type = 'Permanent') => handleDelivery('email.bounced', { email_id, bounce: { type } });
   await bounce('1');
   await bounce('2');
@@ -73,6 +88,14 @@ test('continues after high bounce rates and pauses on provider quota', async t =
   assert.equal(sent, 22);
   assert.equal((await db.query('select status from campaigns')).rows[0].status, 'running');
   assert.equal((await db.query('select * from suppressions')).rows.length, 3);
+  const http = t.mock.method(globalThis, 'fetch', async () => { throw new Error('Unexpected API call'); });
+  const [lead] = (await db.query("select * from leads where email='25@example.test'")).rows;
+  const check = await verifyRecipient(lead.id, lead.email, true);
+  assert.equal(check.ok, true);
+  assert.equal(check.mode, 'domain');
+  assert.equal(await run(), 'sent');
+  assert.equal(sent, 23);
+  assert.equal(http.mock.callCount(), 0);
   error = { name: 'daily_quota_exceeded', statusCode: 429, message: 'Daily limit' };
   assert.equal(await run(), 'error');
   assert.match((await db.query('select pause_reason from campaigns')).rows[0].pause_reason, /sending limit/);

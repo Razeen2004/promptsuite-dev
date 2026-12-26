@@ -61,7 +61,7 @@ export default function ContactsTable({ rows, total, filter, openId, canDelete }
               <tr key={l.id} className={openId === l.id || all || picked.has(l.id) ? 'on' : ''}>
                 {canDelete && <td className="ck"><input type="checkbox" checked={all || picked.has(l.id)} onChange={() => toggle(l.id)} aria-label={`Select ${l.name}`} /></td>}
                 <td><Link href={l.href} scroll={false} className="rowlink"><b>{l.name}</b></Link><div className="sub">{l.where}</div></td>
-                <td><div className={l.email ? '' : 'sub'}>{l.email || 'No email'}</div><div className="sub">{l.phone}</div></td>
+                <td><div className={l.email ? '' : 'sub'}>{l.email || 'No email'}</div><div className="sub">{l.phone}</div>{l.check && <div className="sub">{l.check}</div>}</td>
                 <td><div className="chips">{l.issues.map((i) => <span key={i} className={`chip i-${i}`}>{ISSUE_LABEL[i]}</span>)}</div></td>
                 <td><span className={`badge s-${l.status}`}>{l.statusLabel}</span>{l.stage !== 'Lead' && <div className="sub">{l.stage}</div>}</td>
                 <td>{l.emails ? <><div>{l.lastAt} <span className="sub">· {l.emails} sent</span></div><div className="sub">{l.lastStatus}</div></> : <span className="sub">—</span>}</td>

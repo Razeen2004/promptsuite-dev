@@ -9,6 +9,20 @@ import LiveRefresh from '@/components/dashboard/LiveRefresh';
 import AutoForm from '@/components/dashboard/AutoForm';
 import ContactsTable from '@/components/dashboard/ContactsTable';
 import { leadFilter } from '@/lib/leads/filter';
+import { auditPath } from '@/lib/mail/unsub';
+import { verifyRecipient } from '@/lib/send/verify';
+import { revalidatePath } from 'next/cache';
+import CheckEmail from '@/components/dashboard/CheckEmail';
+
+async function checkEmail(id) {
+  'use server';
+  await requireUser();
+  const lead = await one('select email from leads where id = $1', [id]);
+  if (!lead?.email) return 'No address to check.';
+  const result = await verifyRecipient(id, lead.email, true);
+  revalidatePath('/dashboard/contacts');
+  return result.detail;
+}
 
 export const metadata = { title: 'Contacts & CRM' };
 export const dynamic = 'force-dynamic';
@@ -46,7 +60,7 @@ export default async function ContactsPage({ searchParams }) {
   const page = Math.min(pages, Math.max(1, parseInt(sp.page) || 1)); // stays valid after deleting
   const { rows: leads } = await query(
     `select l.id, l.name, l.email, l.phone, l.category, l.issues, l.status, l.stage, l.score, l.tier, l.state,
-            s.n as emails, s.last_at, s.last_status
+            l.email_check, s.n as emails, s.last_at, s.last_status
      from leads l left join lateral (
        select count(*)::int n, max(created_at) last_at, (array_agg(status order by created_at desc))[1] last_status
        from messages m where m.lead_id = l.id and m.direction = 'out'
@@ -68,6 +82,7 @@ export default async function ContactsPage({ searchParams }) {
   ].filter(Boolean);
   const numbers = [...new Set([1, page - 2, page - 1, page, page + 1, page + 2, pages])].filter((n) => n >= 1 && n <= pages).sort((a, b) => a - b);
   const rows = leads.map((l) => ({
+    check: ['bounced', 'unsubscribed'].includes(l.status) || l.email_check?.mode !== 'domain' ? null : l.email_check.detail,
     id: l.id, name: l.name, email: l.email, phone: l.phone, issues: l.issues, status: l.status, statusLabel: statusLabel(l.status),
     stage: l.stage, score: l.score, tier: l.tier, where: [cat(l.category), l.state].filter(Boolean).join(' · '),
     emails: l.emails, lastAt: when(l.last_at), lastStatus: l.last_status?.replace('_', ' '), href: href({ id: l.id }),
@@ -174,8 +189,11 @@ export default async function ContactsPage({ searchParams }) {
             <div><h2 className="sf">{open.name}</h2><div className="sub">{open.category}</div></div>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               {history.length > 0 && <Link className="bt p" href={`/dashboard/inbox?f=sent&t=${open.id}`}>Open conversation</Link>}
+              <a className="bt" href={auditPath(open.id)} target="_blank" rel="noreferrer">View audit ↗</a>
               {open.email && !['bounced', 'unsubscribed'].includes(open.status) && <Link className={`bt${history.length ? '' : ' p'}`} href={`/dashboard/inbox?compose=${open.id}`}>Write email</Link>}
             </div>
+            {open.email && !['bounced', 'unsubscribed'].includes(open.status) &&
+              <CheckEmail key={open.id} action={checkEmail.bind(null, open.id)} check={open.email_check?.mode === 'domain' ? open.email_check : null} />}
             <dl className="facts">
               {[['Email', open.email], ['Phone', open.phone], ['Website', open.website], ['Address', open.address], ['Segment', open.segment], ['Stage', open.stage],
                 ['Rating', open.rating != null && `${Number(open.rating)} ★ (${open.reviews} reviews)`], ['Score', open.score != null && `${open.score} · tier ${open.tier || '–'}`], ['List', open.source], ['Notes', open.notes]]

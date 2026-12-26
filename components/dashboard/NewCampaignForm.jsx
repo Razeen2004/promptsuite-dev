@@ -93,7 +93,7 @@ export default function NewCampaignForm({ boxes, groups, dryRun }) {
             {count.toLocaleString()} email{count === 1 ? '' : 's'}, up to {daily} a day, about one every {gap} min · {schedule.startsNow ? 'starts as soon as you press Start' : `starts ${niceDate(schedule.first)} at ${f.windowStart}`} · {schedule.days} sending day{schedule.days === 1 ? '' : 's'}, finishing about {niceDate(schedule.last)}
           </p>
         )}
-        <p className="sub" style={{ margin: '10px 0 0' }}>We skip domains that cannot receive mail. If an email bounces, the dashboard shows a warning and sending continues. Leads imported later are not added to this campaign.</p>
+        <p className="sub" style={{ margin: '10px 0 0' }}>Each email links to the lead’s website audit. We check addresses before sending and skip failed checks. Bounces show a warning and sending continues. Leads imported later are not added to this campaign.</p>
       </div>
 
       {dryRun && <div className="cd" style={{ borderColor: 'rgba(227,178,107,.5)', color: '#E8BE7F' }}>Resend isn’t connected, so this campaign will run as a dry run: emails are prepared and logged but never sent.</div>}

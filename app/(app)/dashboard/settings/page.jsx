@@ -35,7 +35,9 @@ export default async function SettingsPage() {
           <Row label="RESEND_WEBHOOK_SECRET" ok={hook} />
           <Row label="MAIL_ADDRESS (email footer, optional)" ok detail={process.env.MAIL_ADDRESS || 'Not set'} />
           <Row label="APP_URL (used in links and the logo)" ok={!!process.env.APP_URL} detail={appUrl()} />
-          <Row label="APP_SECRET (signs unsubscribe links)" ok={!!process.env.APP_SECRET} />
+          <Row label="APP_SECRET (signs audit and unsubscribe links)" ok={!!process.env.APP_SECRET} />
+          <Row label="Email verification" ok detail="Address format and domain routing" />
+          <p className="sub">Checks use DNS and require no credits. A working domain cannot confirm whether an individual mailbox exists.</p>
           <p className="sub" style={{ margin: '14px 0 0' }}>These are set as environment variables on the server (Easypanel → Environment), never in the browser.</p>
         </div>
       </div>

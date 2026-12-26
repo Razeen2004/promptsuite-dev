@@ -74,9 +74,16 @@ export default async function CampaignPage({ searchParams }) {
       `select count(*) filter (where cl.status in ('queued','sending'))::int queued,
               count(*) filter (where cl.status = 'sent')::int sent,
               count(*) filter (where l.status = 'replied')::int replied,
-              count(*) filter (where l.status = 'bounced')::int bounced,
+              count(*) filter (where cl.status = 'sent' and exists (
+                select 1 from messages m where m.campaign_id = cl.campaign_id and m.lead_id = cl.lead_id
+                  and m.direction = 'out' and m.status = 'bounced'
+              ))::int bounced,
               count(*) filter (where l.status = 'unsubscribed')::int unsub,
-              count(*) filter (where cl.status = 'failed')::int failed
+              count(*) filter (where cl.status = 'skipped')::int skipped,
+              count(*) filter (where cl.status = 'failed' or exists (
+                select 1 from messages m where m.campaign_id = cl.campaign_id and m.lead_id = cl.lead_id
+                  and m.direction = 'out' and m.status = 'failed'
+              ))::int failed
        from campaign_leads cl join leads l on l.id = cl.lead_id where cl.campaign_id = $1`, [c.id]),
     query("select (sent_at at time zone $2)::date d, count(*)::int n from campaign_leads where campaign_id = $1 and status = 'sent' group by 1 order by 1 desc limit 10", [c.id, tz]),
     query(
@@ -124,7 +131,8 @@ export default async function CampaignPage({ searchParams }) {
         <CampaignControls id={c.id} status={c.status} />
       </div>
 
-      {c.status === 'paused' && <div className="cd" role="alert" style={{ borderColor: 'rgba(227,178,107,.6)', color: '#E8BE7F' }}>{c.pause_reason || 'Paused. A campaign stops by itself if more than 5% of emails bounce or Resend’s sending limit is reached.'}</div>}
+      {c.status === 'paused' && <div className="cd" role="alert" style={{ borderColor: 'rgba(227,178,107,.6)', color: '#E8BE7F' }}>{c.pause_reason || 'Campaign paused.'}</div>}
+      {stats.bounced > 0 && <div className="cd" role="alert" style={{ color: '#E8BE7F' }}>{stats.bounced} of {stats.sent} emails bounced ({((stats.bounced / stats.sent) * 100).toFixed(1)}%). Bounces won’t pause this campaign. Permanently bounced addresses are blocked from future sends.</div>}
 
       {stalled && <div className="cd" role="alert" style={{ borderColor: 'rgba(255,138,138,.6)', color: '#ff9d9d' }}>The scheduler hasn’t checked in{beat ? ` for ${Math.round(beat.age / 60)} min` : ' yet'}, so nothing is being sent. Restart the app, and make sure WORKER is not set to off.</div>}
 
@@ -137,7 +145,7 @@ export default async function CampaignPage({ searchParams }) {
         <div className="cd"><div className="mo">Sent today</div><div className="sf" style={num}>{today.n}<span style={{ color: '#6f6d79', fontSize: 26 }}> / {limit}</span></div><div className="bar" style={{ marginTop: 12 }}><i style={{ width: `${pct}%` }} /></div><div className="sub" style={{ marginTop: 8 }}>{Math.max(0, limit - today.n)} left today</div></div>
         <div className="cd"><div className="mo">In queue</div><div className="sf" style={num}>{stats.queued.toLocaleString()}</div><div style={hint}>{stats.queued ? `About ${done} sending day${done === 1 ? '' : 's'} left at this pace` : 'Queue is empty'}</div></div>
         <div className="cd"><div className="mo">Replies</div><div className="sf" style={num}>{stats.replied}</div><div style={hint}>{stats.sent ? `${((stats.replied / stats.sent) * 100).toFixed(1)}% of sent` : 'None sent yet'}</div></div>
-        <div className="cd"><div className="mo">Bounced</div><div className="sf" style={num}>{stats.bounced}</div><div style={hint}>{stats.unsub ? `${stats.unsub} unsubscribed · ` : ''}Removed from the queue automatically</div></div>
+        <div className="cd"><div className="mo">Bounced</div><div className="sf" style={num}>{stats.bounced}</div><div style={hint}>{stats.failed} failed · {stats.skipped} skipped · {stats.unsub} unsubscribed</div></div>
       </div>
 
       <div className="gr" style={{ gridTemplateColumns: 'repeat(auto-fit,minmax(min(380px,100%),1fr))' }}>
@@ -159,7 +167,7 @@ export default async function CampaignPage({ searchParams }) {
             return (
               <div key={i} className="rw" style={{ gridTemplateColumns: '28px 1fr auto' }}>
                 <span className={`tg ${reply ? 'on' : bounced ? 'wn' : ''}`} style={{ padding: '3px 6px' }}>{reply ? '↩' : bounced ? '!' : '→'}</span>
-                <div style={{ minWidth: 0 }}><b style={{ fontWeight: 500 }}>{a.name}</b> {reply ? 'replied' : bounced ? 'bounced' : a.status === 'dry_run' ? 'dry run' : 'sent'}<div className="sub" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{a.subject}</div></div>
+                <div style={{ minWidth: 0 }}><b style={{ fontWeight: 500 }}>{a.name}</b> {reply ? 'replied' : bounced || a.status === 'failed' ? a.status : a.status === 'dry_run' ? 'dry run' : 'sent'}<div className="sub" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{a.subject}</div></div>
                 <span className="mo">{ago(a.created_at)}</span>
               </div>
             );
